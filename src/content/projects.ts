@@ -366,6 +366,13 @@ export const projects: AtlasNode[] = [
     ],
     flow: ['Intent', 'Agent actions', 'Git changes', 'Runtime evidence'],
     visual: 'cerno',
+    screens: [
+      {
+        src: 'cerno/session.png',
+        alt: 'Cerno session report listing requirements with verdicts, a prompt timeline, unexpected file changes, a runtime test result, and analysis efficiency.',
+        caption: 'The report for a scripted demo session. With no model key, the semantic requirements stay uncertain instead of guessed, and the test requirement is verified by a passing run.',
+      },
+    ],
     related: ['praedos', 'themis'],
     note: 'Source: Cerno README. Separate implemented capabilities from planned components.',
   },
