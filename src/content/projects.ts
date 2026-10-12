@@ -224,7 +224,7 @@ export const projects: AtlasNode[] = [
     eyebrow: 'Deployed / Base mainnet',
     lead: 'Crowdfunding where money is released only against public evidence.',
     body: [
-      'Donations sit in a smart contract escrow, not in the creator’s wallet. When a campaign’s donations cover its current milestone, the creator posts public proof, and posting it releases exactly that milestone’s amount in the same transaction. The rest stays locked.',
+      'Donations sit in a USDC escrow contract, not in the creator’s wallet. Once donations cover a milestone, the creator submits a proof package against that milestone’s acceptance criteria. Submitting does not release anything: the campaign’s approvers have to approve it first, and only then does that milestone’s amount move. The rest stays locked.',
       'An event indexer keeps the application in step with what happened on the blockchain, so every donation, evidence update, and release is a permanent public record.',
     ],
     contribution: 'Smart contracts, backend services, and the application workflow.',
@@ -233,18 +233,18 @@ export const projects: AtlasNode[] = [
     context: 'Deployed on Base mainnet.',
     details: [
       'A milestone can only release once the campaign’s own donations cover it, so no campaign can ever be paid out of another campaign’s escrow.',
-      'Evidence can be a URL, an IPFS link, or text. An earlier version required donor approval before release; that deployment was retired.',
+      'The chain stores a short public summary and a hash of the full proof package, so approvers can verify the package byte for byte without the raw evidence living on chain.',
+      'Approval is set per campaign: donors vote weighted by what they gave, with each voter capped and a minimum number of distinct approvers required, or a named reviewer set with a threshold, or the platform operator.',
+      'A rejection needs notes. The creator revises and resubmits while the escrow stays locked.',
+      'Milestones can carry deadlines. If the creator misses one, or approvers go silent past a grace window, anyone can cancel the campaign and donors can reclaim their share of what is unreleased.',
+      'Earlier versions, donor approval voting and then automatic release on posting, are retired but stay readable on chain on the history page.',
       'Features include audit trails, creator reputation, and an event indexer with backfilling.',
       'Also used: Scaffold ETH 2, OpenZeppelin, Hardhat, RainbowKit, Express, AWS EC2, Nginx, and PM2.',
     ],
     links: [
       { label: 'Live app', url: 'https://covenant-pi.vercel.app/' },
-      {
-        label: 'Contract on BaseScan',
-        url: 'https://basescan.org/address/0x9CA2E453462b87584f5A4D15f5962a4f2174BCE9',
-      },
     ],
-    flow: ['Fund escrow', 'Cover milestone', 'Post evidence', 'Release payout'],
+    flow: ['Fund escrow', 'Cover milestone', 'Submit proof', 'Approvers decide', 'Release payout'],
     screens: [
       {
         src: 'covenant/home.png',
@@ -264,7 +264,7 @@ export const projects: AtlasNode[] = [
     ],
     visual: 'covenant',
     related: ['themis', 'praedos'],
-    note: 'Current contract releases on evidence posting (tracefund README). Older site copy and the résumé say donors approve at 50%; that was the retired deployment.',
+    note: 'Current contract is the reviewer gated USDC escrow (Covenant.sol, July 2026). The repo README still describes the retired auto release version. The BaseScan link was removed because it pointed at a retired contract.',
   },
   {
     id: 'kairos',

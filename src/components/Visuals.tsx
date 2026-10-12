@@ -170,7 +170,7 @@ function Covenant() {
         )
       })}
       <path className="v-ring" d="M258 106l8 9 14-18" />
-      <text className="v-text" x="250" y="148" textAnchor="middle">evidence posted</text>
+      <text className="v-text" x="250" y="148" textAnchor="middle">proof approved</text>
     </svg>
   )
 }
