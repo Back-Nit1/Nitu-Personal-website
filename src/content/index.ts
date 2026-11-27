@@ -1,4 +1,4 @@
-import type { AtlasNode, SectionId } from './types.ts'
+import type { AtlasNode, Link, SectionId } from './types.ts'
 import { structure } from './structure.ts'
 import { projects } from './projects.ts'
 import { entries } from './entries.ts'
@@ -115,3 +115,10 @@ export function suggest(hash: string, limit = 4): AtlasNode[] {
     .slice(0, limit)
     .map((s) => s.n)
 }
+
+const liveLink = /live|demo|\bapp\b|site/i
+const rank = (l: Link) => (liveLink.test(l.label) ? 0 : /source|github|code/i.test(l.label) ? 1 : 2)
+/** Points at a running thing (a demo, an app, a site) rather than code or a write up. */
+export const isLive = (l: Link) => liveLink.test(l.label)
+/** A node's links in the order a reader wants them: the running thing first, then its source, then the rest. */
+export const linksOf = (n: AtlasNode): Link[] => [...(n.links ?? [])].sort((a, b) => rank(a) - rank(b))

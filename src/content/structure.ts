@@ -5,7 +5,7 @@ export const structure: AtlasNode[] = [
     id: 'root',
     slug: '',
     kind: 'root',
-    title: 'nitu',
+    title: 'Home',
     eyebrow: 'CS and neuroscience at Rutgers',
   },
 

@@ -1,15 +1,18 @@
-/* One appearance: white points and hairlines on black. */
+/* One appearance: white points on black. */
 :root {
   color-scheme: dark;
 
   --bg: #000;
-  --surface: #0a0a0a;
+  /* Surfaces step up in tone instead of being outlined. */
+  --surface: #0c0c0c;
+  --surface-2: #161616;
   --ink: #f2f2f2;
-  --muted: #9a9a9a;
-  --line: rgb(255 255 255 / 0.16);
+  --muted: #a3a3a3;
+  --line: rgb(255 255 255 / 0.14);
   --line-strong: rgb(255 255 255 / 0.4);
   --edge: #4a4a4a;
   --edge-on: #b4b4b4;
+  --live: #6ee7a8;
 
   /* Neurons stay white. Each branch carries one colour, always beside its label. */
   --c-story: #f0b65a;
@@ -19,15 +22,25 @@
   --c-offduty: #9bd67f;
   --c-connect: #71ddca;
   --accent: #fff;
-  --teal: #fff;
 
-  --sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --serif: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
-  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sans: 'Mona Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Width axis of the same family: display runs wide, network labels run narrow. */
+  --wide: 125%;
+  --narrow: 87.5%;
+
+  --gutter: clamp(20px, 5vw, 72px);
+
+  /* Five sizes do the visible work. */
+  --t-small: 13.5px;
+  --t-body: 17px;
+  --t-lead: clamp(19px, 1.1vw + 13px, 23px);
+  --t-head: clamp(32px, 2.6vw + 14px, 52px);
+  --t-display: clamp(44px, 4.6vw + 8px, 84px);
 
   --travel: 620ms;
   --quick: 180ms;
   --ease: cubic-bezier(0.45, 0.05, 0.2, 1);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-section='story'] { --accent: var(--c-story); }

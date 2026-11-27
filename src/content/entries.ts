@@ -181,6 +181,7 @@ export const entries: AtlasNode[] = [
     outcome: '50 new insurance brokers reached',
     context: 'Within two weeks of the outbound system going live.',
     flow: ['Inbound mail', 'Classify intent', 'Grounded draft', 'Human review', 'Send'],
+    links: [{ label: 'binderinsurance.ai', url: 'https://binderinsurance.ai' }],
     related: ['outreach', 'reliability'],
     note: 'From the one page résumé, Nov 2026.',
   },

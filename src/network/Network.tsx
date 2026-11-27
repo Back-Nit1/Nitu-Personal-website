@@ -8,7 +8,7 @@ import {
   type FocusEvent,
   type PointerEvent as RPointerEvent,
 } from 'react'
-import { nodes, childrenOf, crossEdges, leafCount, pathTo, routeOf, sectionOf } from '../content/index.ts'
+import { nodes, childrenOf, crossEdges, get, leafCount, routeOf, sectionOf } from '../content/index.ts'
 import { buildLayout, fit, viewOf, type Pt, type Rect } from './layout.ts'
 
 interface Props {
@@ -35,8 +35,7 @@ const allIds = nodes.map((n) => n.id)
 /** The quiet label under a node's title. Static, so computed once. */
 const subs = new Map(
   nodes.map((n) => {
-    if (n.kind === 'root') return [n.id, n.eyebrow] as const
-    if (!childrenOf(n.id).length) return [n.id, undefined] as const
+    if (n.kind === 'root' || !childrenOf(n.id).length) return [n.id, undefined] as const
     const c = leafCount(n.id)
     return [n.id, n.id === 'projects' || n.kind === 'group' ? `${c} projects` : `${c} entries`] as const
   }),
@@ -168,15 +167,30 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
     }
   }, [layout])
 
-  // Which connections are lit depends only on the route, not on the pointer.
-  const { inPath, reached } = useMemo(
-    () => ({
-      inPath: new Set(view.path),
-      // A connection is live when it leads somewhere awake, even through a resting point.
-      reached: new Set([...view.awake].flatMap((id) => pathTo(id).map((n) => n.id))),
-    }),
-    [view],
-  )
+  const inPath = useMemo(() => new Set(view.path), [view])
+  // The opened path, as one line from the hub to the open neuron: a beam runs along it once per arrival.
+  const beam = view.path.length > 1 ? view.path.map((id, i) => `${i ? 'L' : 'M'}${layout.pos[id].x} ${layout.pos[id].y}`).join('') : ''
+  const branchOf = sectionOf(active)
+
+  // First visit: one coach mark explains how to read the network, until it is dismissed or used.
+  const [coach, setCoach] = useState(() => {
+    try {
+      return !localStorage.getItem('atlas-coached')
+    } catch {
+      return true
+    }
+  })
+  const dismiss = () => {
+    setCoach(false)
+    try {
+      localStorage.setItem('atlas-coached', '1')
+    } catch {
+      /* private mode: it simply shows again next visit */
+    }
+  }
+  useEffect(() => {
+    if (active !== 'root' && coach) dismiss()
+  }, [active, coach])
 
   // A new destination starts from its own framing again.
   useEffect(() => setUser(HOME), [active, compact])
@@ -215,7 +229,7 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
       ? { x: Math.min(110, w * 0.27), y: 62 }
       : active === 'root'
         ? { x: Math.min(90, rect.w * 0.1), y: 70 }
-        : { x: Math.min(150, rect.w * 0.17), y: 84 }
+        : { x: Math.min(200, rect.w * 0.27), y: 84 }
   const base = fit(layout, view.focus, frame, pad, leaf && !compact ? active : undefined)
   const cx = w / 2
   const cy = h / 2
@@ -281,12 +295,20 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
     setUser({ k, dx: all.x - ((base.x - cx) * k + cx), dy: all.y - ((base.y - cy) * k + cy), all: true })
   }
 
-  // Beside the reading panel, a single line ties the open neuron to its sheet.
-  const at = layout.pos[active]
-  const lx = at.x * cam.z + cam.x
-  const ly = at.y * cam.z + cam.y
   const panelEdge = rect.x + rect.w
-  const leader = !compact && active !== 'root' && lx < panelEdge - 8 && ly > 0 && ly < h
+  const screen = (id: string) => ({ x: layout.pos[id].x * cam.z + cam.x, y: layout.pos[id].y * cam.z + cam.y })
+  const visible = (id: string) => {
+    const p = screen(id)
+    return p.x > 0 && p.y > 0 && p.x < panelEdge && p.y < h
+  }
+
+  // Hover or keyboard focus on an awake neuron explains it: title, status, and its one line.
+  const tipNode = hot && hot !== 'root' && view.awake.has(hot) ? get(hot) : null
+  const tipAt = tipNode && screen(tipNode.id)
+  // The card opens toward whichever side has room for it (it is 290px wide).
+  const tipLeft = tipAt && tipAt.x + 330 > panelEdge
+  // Wide screens only: on a phone the introduction sits right under the network and says enough.
+  const showCoach = coach && active === 'root' && !compact
 
   return (
     <nav
@@ -311,40 +333,41 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
           {geometry.dots.map((d, i) => (
             <g key={i} className={`depth-${i}`}>
               <path className="relay-dot" d={d} />
-              <path className="relay-dot hole" d={d} />
             </g>
           ))}
           {crossEdges.map(([a, b], i) => {
-            const lit = active !== 'root' && (a === active || b === active)
-            const warm = hot === a || hot === b
+            // Related work is drawn for one open project at a time, or for the neuron under the pointer.
+            const lit = (a === active || b === active) && (view.related.has(a) || view.related.has(b)) && visible(a) && visible(b)
+            const warm = hot !== null && hot !== active && (hot === a || hot === b)
+            if (!lit && !warm) return null
             return (
               <path
                 key={a + b}
                 d={geometry.cross[i]}
-                className={`cross${lit ? ' lit' : ''}${warm ? ' hot' : ''}`}
-                data-section={lit ? sectionOf(active) : undefined}
+                className={`cross${warm ? ' hot' : ' lit'}`}
+                data-section={sectionOf(warm ? hot! : active)}
               />
             )
           })}
           {treeEdges.map(([a, b], i) => {
-            const on = reached.has(b)
+            // Only the open branch's own connections light up; the rest of the tree rests.
+            const on = view.branch.has(a) && view.branch.has(b)
             const travelled = inPath.has(a) && inPath.has(b)
             const spread = near.has(a) || near.has(b)
-            const cls = `tree${on ? ' on' : ''}${travelled ? ' path' : ''}${view.dim.has(b) ? ' dim' : ''}${
-              hot === a || hot === b ? ' hot' : spread ? ' near' : ''
+            const cls = `tree${on ? ' on' : ''}${travelled && active !== 'root' ? ' path' : ''}${
+              hot === a || hot === b ? ' hot' : spread && on ? ' near' : ''
             }`
             return (
-              <g key={b} data-section={sectionOf(b)}>
-                <path d={geometry.tree[i]} className={cls} style={{ animationDelay: `${geometry.delay[b]}ms` }} />
-                {travelled && <path d={geometry.tree[i]} className="signal" />}
-              </g>
+              <path key={b} data-section={sectionOf(b)} d={geometry.tree[i]} className={cls} style={{ animationDelay: `${geometry.delay[b]}ms` }} />
             )
           })}
           <g className="flash">
-            {geometry.flash.map(({ d, section, style }, g) => (
-              <path key={g} d={d} data-section={section} style={style} />
-            ))}
+            {geometry.flash.map(({ d, section, style }, g) =>
+              // Once a branch is open, only its own signals keep firing.
+              active !== 'root' && section !== branchOf ? null : <path key={g} d={d} data-section={section} style={style} />,
+            )}
           </g>
+          {beam && <path key={active} className="beam" d={beam} pathLength={1} data-section={branchOf} />}
         </g>
       </svg>
 
@@ -356,11 +379,6 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
         </g>
       </svg>
 
-      {leader && (
-        <svg className="leader" width={w} height={h} aria-hidden="true" focusable="false">
-          <path d={`M${lx} ${ly}H${panelEdge}`} />
-        </svg>
-      )}
 
       {nodes.map((n) => {
         const p = layout.pos[n.id]
@@ -368,7 +386,7 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
         const y = p.y * cam.z + cam.y
         const awake = view.awake.has(n.id)
         const state =
-          n.id === active ? 'active' : inPath.has(n.id) ? 'path' : awake ? 'awake' : reached.has(n.id) ? 'relay' : 'dormant'
+          n.id === active ? 'active' : inPath.has(n.id) ? 'path' : awake ? 'awake' : view.branch.has(n.id) ? 'relay' : 'dormant'
         const offstage = x < -8 || y < -8 || x > w + 8 || y > h + 8
         return (
           <NodeLink
@@ -393,15 +411,52 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
         )
       })}
 
-      <button
-        type="button"
-        className="see-all"
-        style={{ right: w - panelEdge + 16 }}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={seeAll}
+      {tipNode && tipAt && (
+        <div
+          className="tip"
+          data-section={sectionOf(tipNode.id)}
+          data-flip={tipLeft || undefined}
+          style={{ transform: `translate(${tipAt.x}px,${tipAt.y}px)` }}
+          aria-hidden="true"
+        >
+          <strong>{tipNode.title}</strong>
+          <span className="tip-meta">{subs.get(tipNode.id) ?? tipNode.eyebrow}</span>
+          {tipNode.lead && <span className="tip-lead">{tipNode.lead}</span>}
+        </div>
+      )}
+
+      {showCoach && (
+        <div className="coach" style={{ left: rect.x + rect.w / 2, top: rect.y + 16 }} onPointerDown={(e) => e.stopPropagation()}>
+          <p>
+            <strong>This network is the whole portfolio.</strong> The six large rings are branches; the small ones are projects and roles.
+            Open a branch to see what is inside it.
+          </p>
+          <button type="button" onClick={dismiss}>Got it</button>
+        </div>
+      )}
+
+      <div
+        className="legend"
+        data-top={active !== 'root' || undefined}
+        style={{ right: w - panelEdge + 16, top: active === 'root' ? rect.y + rect.h : 68 }}
+        aria-hidden="true"
       >
-        {user.all ? 'Back to focus' : 'See every neuron'}
-      </button>
+        <span className="lg-branch">Branch</span>
+        <span className="lg-node">Project or role</span>
+        <span className="lg-cross">Related work</span>
+      </div>
+
+      {active !== 'root' && (
+        <button
+          type="button"
+          className="see-all"
+          style={{ right: w - panelEdge + 16 }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={seeAll}
+        >
+          {user.all ? 'Back to focus' : 'See the whole network'}
+        </button>
+      )}
     </nav>
   )
 })

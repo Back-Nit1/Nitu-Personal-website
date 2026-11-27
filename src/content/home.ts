@@ -6,11 +6,17 @@
  */
 
 export const hero = {
-  kicker: 'Computer science & neuroscience · Rutgers ’28',
   name: 'Nityanth Maramreddy',
+  role: 'AI engineer studying computer science and neuroscience at Rutgers, class of 2028.',
   line: 'I build AI that has to work outside the demo: agents that act on real email and real records, multiagent reinforcement learning, and machine learning for biology.',
-  now: 'Now: software engineer intern at Binder and undergraduate researcher at the Rutgers Cyber Physical Systems Lab.',
 }
+
+/** Facts beside the statement. */
+export const facts: [string, string][] = [
+  ['Studying', 'Computer science, cell biology and neuroscience at Rutgers New Brunswick'],
+  ['Based in', 'New Jersey and New York City'],
+  ['Before engineering', 'Premed, with night shifts at Penn Medicine'],
+]
 
 /** Headline numbers. Each one opens the place it comes from. */
 export const proof: { value: string; label: string; id: string }[] = [
@@ -20,7 +26,8 @@ export const proof: { value: string; label: string; id: string }[] = [
   { value: 'Top 4', label: 'finalist and Most Viral at the YC × HUD RL Environments Hackathon with Nomos', id: 'nomos' },
 ]
 
-/** Read word by word as it scrolls into view. */
+/** Read word by word as it scrolls into view. Its heading comes first. */
+export const statementTitle = 'From premed to shipping software'
 export const statement =
   'I started premed and worked night shifts at Penn Medicine. I moved into engineering to build the tools I wished the people around me had. Now I ship software that has to be right: clinical apps, lab tooling, and agents that can show what they did.'
 
@@ -98,9 +105,3 @@ export const roles: Role[] = [
 
 /** Shown as large cards, in this order. Everything else is listed below them. */
 export const featured = ['nomos', 'naigos', 'seqra', 'crucible', 'blackstart', 'palura', 'metis', 'sentinel']
-
-/** Short tool names for the moving strip. */
-export const tools = [
-  'Python', 'TypeScript', 'PyTorch', 'JAX', 'Hugging Face', 'MAPPO', 'ESM 2', 'ESMFold', 'Model Context Protocol',
-  'FastAPI', 'React', 'React Native', 'PostgreSQL', 'MongoDB', 'Docker', 'Modal', 'Rust', 'Unity',
-]

@@ -40,6 +40,7 @@ export const projects: AtlasNode[] = [
       },
     ],
     links: [
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/driving' },
       {
         label: 'Hackathon project page',
         url: 'https://www.aivalley.io/hackathons/hud-frontier-rsi-rl-environments-hackathon/projects/3b03a168-b363-460f-b062-c596177fce8a',
@@ -86,6 +87,9 @@ export const projects: AtlasNode[] = [
         alt: 'Top down replay viewer of Owens Valley terrain with four aircraft trails, threat markers, and a sidebar of simulation metrics.',
         caption: 'The replay viewer in top down mode, playing a recorded simulation. Terrain imagery tiles did not load here, so the map is tinted.',
       },
+    ],
+    links: [
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Naigos' },
     ],
     related: ['nomos', 'rl'],
     note: 'Source: Naigos README and next-steps.md (plus sibling worktrees Naigos-cbf-sweep, curriculum, interceptor-3d, urban-routing, urban-theme). 1044 test functions counted. City theatres (Tehran, Dubai, Mecca) are visual only.',
@@ -160,7 +164,9 @@ export const projects: AtlasNode[] = [
         caption: 'The web frontend after a query, scoring a generated candidate with the project’s own scoring code. Candidates are heuristic picks, not validated treatments.',
       },
     ],
-    links: [{ label: 'Live demo', url: 'https://seqra.netlify.app' }],
+    links: [
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Seqra' },
+    ],
     related: ['neuroscience', 'meridian'],
     note: 'Sources: Seqra spec, SeqraRL. The RL environment is an exploration, not a shipped feature.',
   },
@@ -189,7 +195,6 @@ export const projects: AtlasNode[] = [
       'The workflow drafts prior authorizations with a source citation on every sentence and navigates a mock payer phone tree.',
       'Also used: SQLAlchemy, CopilotKit, Fireworks, Daytona, and Braintrust.',
     ],
-    links: [{ label: 'Devpost submission', url: 'https://devpost.com/software/meridian-dyzt52' }],
     flow: ['Voice intake', 'Clinical rules', 'Nurse sign off', 'Cited prior auth draft'],
     visual: 'meridian',
     screens: [
@@ -213,6 +218,10 @@ export const projects: AtlasNode[] = [
         alt: 'Meridian nurse worklist table showing urgency, disposition, insurance, and review status for each referral.',
         caption: 'Doctor side: the nurse worklist. Approving confirms the booking. Synthetic patient data.',
       },
+    ],
+    links: [
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Merid' },
+      { label: 'Devpost submission', url: 'https://devpost.com/software/meridian-dyzt52' },
     ],
     related: ['penn', 'neuropath'],
   },
@@ -299,6 +308,9 @@ export const projects: AtlasNode[] = [
         caption: 'One run on the demo catalog. Each rejection names the rule that fired. A rule based dry run with no model call, on demo data.',
       },
     ],
+    links: [
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Kairos' },
+    ],
     related: ['cerno', 'leadership'],
   },
   {
@@ -338,6 +350,9 @@ export const projects: AtlasNode[] = [
         caption: 'Mapping playground. An unknown field gets a confidence of 0 and a decision to skip.',
       },
     ],
+    links: [
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Praesto' },
+    ],
     related: ['cerno', 'outreach'],
     note: 'Source: applicanttool (IMPLEMENTATION_STATUS.md, 2026-09-01: 763 tests passing) and the build spec prompt.md.',
   },
@@ -372,6 +387,9 @@ export const projects: AtlasNode[] = [
         alt: 'Cerno session report listing requirements with verdicts, a prompt timeline, unexpected file changes, a runtime test result, and analysis efficiency.',
         caption: 'The report for a scripted demo session. With no model key, the semantic requirements stay uncertain instead of guessed, and the test requirement is verified by a passing run.',
       },
+    ],
+    links: [
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Cerno' },
     ],
     related: ['praedos', 'themis'],
     note: 'Source: Cerno README. Separate implemented capabilities from planned components.',
@@ -422,6 +440,9 @@ export const projects: AtlasNode[] = [
       },
     ],
     visual: 'gate',
+    links: [
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Themis' },
+    ],
     related: ['sentinel', 'covenant'],
   },
   {
@@ -429,7 +450,7 @@ export const projects: AtlasNode[] = [
     kind: 'project',
     title: 'Sentinel',
     parent: 'agents',
-    eyebrow: 'Hackathon / Deployed demo',
+    eyebrow: 'Hackathon / Demo build',
     lead: 'Chargeback investigations that bring scattered evidence together.',
     body: [
       'When a customer tells their bank they never got an order, the bank pulls the money back and the store has about a week to prove otherwise. Sentinel handles that like a careful ops person: it reads the dispute in Stripe, looks the customer up in Salesforce, searches Gmail, and decides whether to fight, accept, or ask a person.',
@@ -446,7 +467,6 @@ export const projects: AtlasNode[] = [
       'A chaos harness injects dropped writes, server errors, and timeouts, and the case timeline shows them as injected failures.',
       'After the loop, Sentinel reads Stripe, Salesforce, and Slack itself. A case is resolved only if every postcondition passes.',
     ],
-    links: [{ label: 'Live demo', url: 'https://sentinel-orpin-psi.vercel.app/' }],
     flow: ['Investigate', 'Decide', 'Act', 'Readback verify'],
     screens: [
       {
@@ -466,6 +486,9 @@ export const projects: AtlasNode[] = [
       },
     ],
     visual: 'sentinel',
+    links: [
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Sentinel' },
+    ],
     related: ['themis', 'cerno', 'covenant'],
     note: 'Source: Sentinel /sentinel README. README mentions eight scenarios but reports 7/7; stating the reported result.',
   },
@@ -491,7 +514,6 @@ export const projects: AtlasNode[] = [
       'Redemption issues a server generated code built for a real cashier, with an alphabet that avoids look alike characters.',
       'Dining halls for seven New Jersey schools are built in, with Rutgers as the anchor campus.',
     ],
-    links: [{ label: 'Live app', url: 'https://macro-league.vercel.app/' }],
     flow: ['Onboarding', 'Meal logging', 'Challenges', 'Rewards'],
     visual: 'macroleague',
     screens: [
@@ -500,6 +522,10 @@ export const projects: AtlasNode[] = [
         alt: 'MacroLeague welcome screen with the headline Track your food, climb your league, a sample nutrition score card, and sign in buttons.',
         caption: 'The welcome screen of the deployed web build. The score card is sample content in the app, not a real user.',
       },
+    ],
+    links: [
+      { label: 'Live app (sign up required)', url: 'https://macro-league.vercel.app/' },
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/MacroLeagueDemo' },
     ],
     related: ['volleyball', 'palura'],
   },
@@ -604,6 +630,9 @@ export const projects: AtlasNode[] = [
         alt: 'Hermes draft review: a researched candidate list on the left, and cited evidence beside an editable draft marked needs review on the right.',
         caption: 'Draft review: sources and an editable draft waiting for approval. Demo data, and Gmail is not connected.',
       },
+    ],
+    links: [
+      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Hermes' },
     ],
     related: ['leadership', 'kairos'],
     note: 'Source: local folder Downloads/email_workflow (README). The GitHub repo Back-Nit1/Hermes is private, so no link is shown. Renamed from "Outreach engine" at Nitu’s request, Oct 2026.',

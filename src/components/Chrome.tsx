@@ -25,10 +25,7 @@ function jump(e: MouseEvent, id: string) {
 export function Header() {
   return (
     <header className="head">
-      <a className="identity" href="#/" aria-label="Nityanth Maramreddy, home">
-        <span className="mono-mark" aria-hidden="true">nm<i>.</i></span>
-        <span className="head-name">Nityanth Maramreddy</span>
-      </a>
+      <a className="identity" href="#/">Nityanth Maramreddy</a>
       <nav className="head-nav" aria-label="Sections">
         {sections.map(([id, label]) => (
           <a key={id} href="#/" onClick={(e) => jump(e, id)}>{label}</a>

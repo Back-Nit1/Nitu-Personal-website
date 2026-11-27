@@ -18,9 +18,13 @@ export function App() {
 
   const { id, view, depth } = route
   const open = view !== 'node' || id !== 'root'
-  const panelW = Math.round(Math.min(560, Math.max(400, w * 0.38)))
+  // A reading sheet wide enough for screenshots; the text inside keeps its own measure.
+  const panelW = Math.round(Math.min(1040, Math.max(560, w * 0.56)))
+  // Full reading: the sheet takes the whole screen. The choice holds while the visitor keeps reading.
+  const [expanded, setExpanded] = useState(false)
+  const full = expanded && wide
   // At home the network shares the first screen with the introduction, so it frames itself beside it.
-  const copyW = Math.min(620, w * 0.46)
+  const copyW = Math.min(620, w * 0.46) + Math.min(72, Math.max(20, w * 0.05))
   const rect = open
     ? { x: 0, y: 0, w: wide ? w - panelW - 12 : w, h }
     : wide
@@ -40,11 +44,11 @@ export function App() {
     if (/^#\/r[eé]sum[eé]\/?$/i.test(decodeURIComponent(location.hash))) location.replace('/resume.pdf')
   }, [route])
 
-  // Escape climbs one level and never traps.
+  // Escape closes the reading view, back to where the visitor was on the home page. Back climbs.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || !open || e.defaultPrevented) return
-      location.hash = routeOf(parent ?? 'root')
+      location.hash = '#/'
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
@@ -87,7 +91,12 @@ export function App() {
     view === 'index' ? 'Index' : view === 'missing' ? 'Page not found' : id === 'root' ? 'Home' : get(id).title
 
   return (
-    <div className="app" data-open={open || undefined} style={{ '--panel-w': `${panelW}px` } as React.CSSProperties}>
+    <div
+      className="app"
+      data-open={open || undefined}
+      data-full={(open && full) || undefined}
+      style={{ '--panel-w': `${full ? w - 12 : panelW}px` } as React.CSSProperties}
+    >
       <a
         className="skip"
         href="#/"
@@ -104,9 +113,9 @@ export function App() {
           <Network active={id} compact={!wide} portrait={portrait} w={w} h={h} rect={rect} />
         </div>
         <div id="reading">
-          <Panel route={route} titleRef={titleRef} onBack={onBack} />
+          <Panel route={route} titleRef={titleRef} onBack={onBack} full={wide ? full : undefined} onFull={setExpanded} />
         </div>
-        {open && wide && (
+        {open && wide && !full && (
           <div id="sections">
             <Footer route={route} />
           </div>

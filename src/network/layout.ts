@@ -1,4 +1,4 @@
-import { nodes, get, childrenOf, pathTo, relatedOf, sectionOf } from '../content/index.ts'
+import { nodes, get, childrenOf, pathTo, relatedOf } from '../content/index.ts'
 
 export interface Pt {
   x: number
@@ -7,7 +7,7 @@ export interface Pt {
 export type Side = 'left' | 'right' | 'above' | 'below'
 
 export interface Layout {
-  /** World coordinates, nitu at the origin. */
+  /** World coordinates, the hub at the origin. */
   pos: Record<string, Pt>
   /** Which side of its core a node's label sits on. */
   side: Record<string, Side>
@@ -118,6 +118,8 @@ function compute(compact: boolean, portrait: boolean): Layout {
   if (!compact) {
     side.projects = 'above'
     side.experience = 'above'
+    side.story = 'above'
+    side.offduty = 'below'
     for (const g of childrenOf('projects')) side[g.id] = pos[g.id].y < pos.projects.y ? 'above' : 'below'
   }
 
@@ -152,52 +154,52 @@ export interface View {
   path: string[]
   /** Labelled and interactive. Everything else rests as a dormant point. */
   awake: Set<string>
-  /** Awake but outside the active branch. */
+  /** What the route is about: the path, the active node's children, a leaf's siblings. Only their connections light up. */
+  branch: Set<string>
+  /** Awake for orientation, but outside the branch: drawn faint. */
   dim: Set<string>
-  /** Cross-connected to the active node. */
+  /** Cross-connected to an open leaf. */
   related: Set<string>
   /** Nodes the camera frames. */
   focus: string[]
 }
 
-/** `featured`: show the fast-path satellites at the root, when there is room for them. */
+/**
+ * Opening a branch stays calm: only that branch and its children light up.
+ * The other branches stay as faint landmarks (wide screens only), and
+ * cross-links belong to a single open project, never to a whole branch.
+ * `featured`: show the fast-path satellites at the root, when there is room for them.
+ */
 export function viewOf(active: string, compact: boolean, featured = !compact): View {
   const path = pathTo(active).map((n) => n.id)
-  const inPath = new Set(path)
-  const related = new Set(active === 'root' ? [] : relatedOf(active))
-  const atRoot = active === 'root'
-  const section = sectionOf(active)
+  const node = get(active)
+  const kids = childrenOf(active).map((n) => n.id)
+  const isLeaf = !kids.length
 
-  const awake = new Set<string>()
-  const dim = new Set<string>()
-  const parentOfActive = get(active).parent
-  const isLeaf = !childrenOf(active).length
-  for (const n of nodes) {
-    const up = atRoot
-      ? n.kind === 'root' || n.kind === 'section' || (featured && n.featured)
-      : compact
-        ? // Narrow screens show one branch at a time: the path, its children, a leaf's siblings.
-          inPath.has(n.id) || n.parent === active || (isLeaf && n.parent === parentOfActive)
-        : n.kind === 'root' || n.kind === 'section' || inPath.has(n.parent!) || related.has(n.id)
-    if (!up) continue
-    awake.add(n.id)
-    if (!atRoot && n.kind !== 'root' && sectionOf(n.id) !== section && !related.has(n.id)) dim.add(n.id)
+  if (active === 'root') {
+    const awake = new Set(nodes.filter((n) => n.kind === 'root' || n.kind === 'section' || (featured && n.featured)).map((n) => n.id))
+    // A featured project's connection runs through its (resting) group, so the whole way is lit.
+    const branch = new Set([...awake].flatMap((id) => pathTo(id).map((n) => n.id)))
+    return { path, awake, branch, dim: new Set(), related: new Set(), focus: [...awake] }
   }
 
-  const kids = childrenOf(active).map((n) => n.id)
-  const node = get(active)
-  const siblings = childrenOf(node.parent ?? '').map((n) => n.id)
-  const focus = atRoot
-    ? ['root', ...kids, ...(featured ? nodes.filter((n) => n.featured).map((n) => n.id) : [])]
-    : compact
-      ? // Frame the column being read; the path back leads off toward the parent.
-        kids.length ? [active, ...kids] : [node.parent!, ...siblings]
-      : kids.length
-        ? [active, node.parent!, ...kids]
-        : // A leaf keeps its siblings and the way back in frame.
-          [...path.slice(-3, -1), ...siblings]
+  const siblings = isLeaf ? childrenOf(node.parent!).map((n) => n.id) : []
+  const branch = new Set([...path, ...kids, ...siblings])
+  const related = new Set(isLeaf && !compact ? relatedOf(active) : [])
+  const landmarks = compact ? [] : nodes.filter((n) => n.kind === 'section').map((n) => n.id)
+  const awake = new Set([...branch, ...related, ...landmarks])
+  const dim = new Set([...awake].filter((id) => !branch.has(id) && !related.has(id)))
 
-  return { path, awake, dim, related, focus }
+  const focus = compact
+    ? // Frame the column being read; the path back leads off toward the parent.
+      isLeaf ? [node.parent!, ...siblings] : [active, ...kids]
+    : isLeaf
+      ? // A leaf keeps its siblings and its parent in frame; the way back leads off toward home.
+        [node.parent!, ...siblings]
+      : // A branch frames itself and its children; the way back leads off toward home.
+        [active, ...kids]
+
+  return { path, awake, branch, dim, related, focus }
 }
 
 // --- Camera ---
