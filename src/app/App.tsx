@@ -4,7 +4,7 @@ import { Network } from '../network/Network.tsx'
 import { hops } from '../network/brain.ts'
 import { Header, Footer } from '../components/Chrome.tsx'
 import { Panel } from '../components/Panel.tsx'
-import { Landing } from '../components/Landing.tsx'
+import { Guide } from '../components/Guide.tsx'
 import { useMedia, useRoute, useSize } from './hooks.ts'
 
 // The 3D brain loads on its own, after the page; without WebGL the flat network stands in.
@@ -34,13 +34,15 @@ export function App() {
   // Full reading: the sheet takes the whole screen. The choice holds while the visitor keeps reading.
   const [expanded, setExpanded] = useState(false)
   const full = expanded && wide
-  // At home the network shares the first screen with the introduction, so it frames itself beside it.
-  const copyW = Math.min(620, w * 0.46) + Math.min(72, Math.max(20, w * 0.05))
+  // The guide starts open on wide screens and steps aside when something is opened.
+  const [guide, setGuide] = useState(() => matchMedia('(min-width: 900px)').matches)
+  useEffect(() => {
+    if (open) setGuide(false)
+  }, [open])
+  const guideW = wide && guide && !open ? 400 : 0
   const rect = open
     ? { x: 0, y: 0, w: wide ? w - panelW - 12 : w, h }
-    : wide
-      ? { x: copyW, y: 64, w: w - copyW, h: h - 96 }
-      : { x: 0, y: 56, w, h: Math.max(240, h * 0.42) }
+    : { x: guideW, y: 64, w: w - guideW, h: h - 96 }
 
   const parent = view === 'node' ? get(id).parent : 'root'
 
@@ -96,16 +98,6 @@ export function App() {
     wasOpen.current = open
   }, [view, id, open])
 
-  // Once the introduction scrolls away, the network behind it rests.
-  const [asleep, setAsleep] = useState(false)
-  useEffect(() => {
-    const hero = document.querySelector('.hero')
-    if (!hero) return
-    const io = new IntersectionObserver(([e]) => setAsleep(!e.isIntersecting), { threshold: 0.04 })
-    io.observe(hero)
-    return () => io.disconnect()
-  }, [])
-
   useEffect(() => {
     const name = view === 'index' ? 'Index' : view === 'missing' ? 'Not found' : id === 'root' ? null : get(id).title
     document.title = (name ? `${name} · ` : '') + 'Nityanth Maramreddy | AI engineer, Rutgers CS & Neuroscience'
@@ -126,17 +118,21 @@ export function App() {
         href="#/"
         onClick={(e) => {
           e.preventDefault()
-          ;(open ? titleRef.current : document.getElementById('proof'))?.focus()
+          if (open) titleRef.current?.focus()
+          else {
+            setGuide(true)
+            requestAnimationFrame(() => document.getElementById('guide-body')?.focus())
+          }
         }}
       >
         Skip to content
       </a>
       <Header />
-      <div className="atlas" data-asleep={(asleep && !open) || undefined}>
+      <main className="atlas">
         <div className="stage" ref={stageRef}>
           {webgl ? (
             <Suspense fallback={null}>
-              <Brain active={id} compact={!wide} w={w} h={h} rect={rect} paused={asleep && !open} />
+              <Brain active={id} compact={!wide} w={w} h={h} rect={rect} paused={false} />
             </Suspense>
           ) : (
             <Network active={id} compact={!wide} portrait={portrait} w={w} h={h} rect={rect} />
@@ -150,9 +146,7 @@ export function App() {
             <Footer route={route} />
           </div>
         )}
-      </div>
-      <main className="main" inert={open}>
-        <Landing />
+        {!open && <Guide open={guide} onToggle={setGuide} />}
       </main>
       <p className="sr-only" aria-live="polite">{announce}</p>
     </div>

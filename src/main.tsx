@@ -4,7 +4,6 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/mona-sans/standard.css'
 import './styles/tokens.css'
 import './styles/app.css'
-import './styles/landing.css'
 import { App } from './app/App.tsx'
 
 createRoot(document.getElementById('root')!).render(

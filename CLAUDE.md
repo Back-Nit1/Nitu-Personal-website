@@ -38,8 +38,7 @@ Static React + TypeScript + Vite site. No backend, no router library, no motion 
 - `src/content/` — the single source of truth. Every node (section, group, project, entry) exists once; `related` holds IDs. `note` fields are internal provenance and are never rendered.
 - `src/network/` — `Brain.tsx` + `brain.ts`: the 3D brain (three.js, lazy loaded; positions, shape, hops). `Network.tsx` + `layout.ts`: the flat graph, used without WebGL, and `viewOf` (what each route lights up) shared by both.
 - `src/app/` — shell, hash routing, appearance.
-- `src/components/` — header, footer, reading panel, project schematics, and `Landing.tsx` (the scrolling home page that sits over the network).
-- `src/content/home.ts` — home page copy: hero, headline numbers, experience timeline, featured project order. Rows point at atlas IDs.
+- `src/components/` — header, footer, reading panel, project schematics, and `Guide.tsx` (the tab that explains the brain and maps every branch).
 - `public/resume.pdf` — the résumé the header and hero link to. Replace the file to update it.
 
 ### Rules for content edits

@@ -79,7 +79,7 @@ interface Frame {
 /** Where to look for a route: the whole brain at home, otherwise the branch or the neuron and its neighbours. */
 function frameFor(view: View, active: string, rect: Rect, h: number, whole: boolean, yawNow: number): Frame {
   const px = Math.max(160, Math.min(rect.w, rect.h))
-  const homeDist = ((rect.w < 600 ? 1.35 : 1.15) * h) / (2 * TAN * px * 0.5)
+  const homeDist = ((rect.w < 600 ? 1.02 : 1.15) * h) / (2 * TAN * px * 0.5)
   if (active === 'root' || whole) return { yaw: yawNow, pitch: 0.32, look: 0, dist: homeDist }
   const pts = view.focus.map((id) => pos3[id])
   const c: V3 = [0, 1, 2].map((k) => pts.reduce((s, p) => s + p[k], 0) / pts.length) as V3
@@ -111,27 +111,7 @@ export default memo(function Brain({ active, compact, w, h, rect, paused }: Prop
   const view = useMemo(() => viewOf(active, compact, !compact), [active, compact])
   const [hot, setHot] = useState<string | null>(null)
   const [whole, setWhole] = useState(false)
-  const [coach, setCoach] = useState(() => {
-    try {
-      return !localStorage.getItem('brain-coach')
-    } catch {
-      return true
-    }
-  })
-  const dismiss = () => {
-    setCoach(false)
-    try {
-      localStorage.setItem('brain-coach', '1')
-    } catch {
-      /* private mode: the note simply returns next visit */
-    }
-  }
-
   useEffect(() => setWhole(false), [active])
-  useEffect(() => {
-    if (active !== 'root' && coach) dismiss()
-  }, [active]) // eslint-disable-line react-hooks/exhaustive-deps
-
   // Everything the render loop reads, refreshed every render without restarting the loop.
   const live = useRef({ active, view, rect, w, h, paused, hot, whole })
   live.current = { active, view, rect, w, h, paused, hot, whole }
@@ -336,7 +316,8 @@ export default memo(function Brain({ active, compact, w, h, rect, paused }: Prop
         const y = (1 - world.y) * 0.5 * L.h
         el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`
         el.style.opacity = behind && id !== L.active && id !== L.hot ? '0.18' : ''
-        const side = x > L.rect.x + L.rect.w / 2 ? 'right' : 'left'
+        // Labels point away from the centre; on a narrow screen they point inward so none runs off the edge.
+        const side = (x > L.rect.x + L.rect.w / 2) !== L.rect.w < 600 ? 'right' : 'left'
         if (el.dataset.side !== side && get(id).kind !== 'root') el.dataset.side = side
         if (id === L.hot && tipRef.current) {
           const flip = x > L.w - 330
@@ -461,16 +442,6 @@ export default memo(function Brain({ active, compact, w, h, rect, paused }: Prop
           <span className="tip-meta">{subs.get(tipNode.id) ?? tipNode.eyebrow}</span>
           {tipNode.lead && <span className="tip-lead">{tipNode.lead}</span>}
           <span className="tip-go">Click to fly in</span>
-        </div>
-      )}
-
-      {coach && active === 'root' && !compact && (
-        <div className="coach" style={{ left: rect.x + rect.w / 2, top: rect.y + 8 }} onPointerDown={(e) => e.stopPropagation()}>
-          <p>
-            <strong>This brain is the whole portfolio.</strong> Every glowing neuron is a project, a role, or a piece of research.
-            Drag to turn it, hover to read, click to fly in.
-          </p>
-          <button type="button" onClick={dismiss}>Got it</button>
         </div>
       )}
 

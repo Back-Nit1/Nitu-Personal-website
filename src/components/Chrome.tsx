@@ -1,26 +1,15 @@
-import type { MouseEvent } from 'react'
 import { contactLinks, pathTo, routeOf } from '../content/index.ts'
 import type { Route } from '../app/hooks.ts'
 
 const resume = contactLinks.find((l) => l.label === 'Résumé')
 
-/** In-page targets. Hashes are routes here, so these scroll instead of linking. */
+/** The branches a visitor most often wants, one click into the brain. */
 const sections = [
   ['experience', 'Experience'],
-  ['work', 'Work'],
+  ['projects', 'Projects'],
   ['research', 'Research'],
-  ['contact', 'Contact'],
+  ['connect', 'Contact'],
 ] as const
-
-function jump(e: MouseEvent, id: string) {
-  e.preventDefault()
-  const go = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-  // From inside the atlas, return home first, then scroll once the page is back.
-  if (location.hash && location.hash !== '#/') {
-    location.hash = '#/'
-    requestAnimationFrame(() => requestAnimationFrame(go))
-  } else go()
-}
 
 export function Header() {
   return (
@@ -28,7 +17,7 @@ export function Header() {
       <a className="identity" href="#/">Nityanth Maramreddy</a>
       <nav className="head-nav" aria-label="Sections">
         {sections.map(([id, label]) => (
-          <a key={id} href="#/" onClick={(e) => jump(e, id)}>{label}</a>
+          <a key={id} href={routeOf(id)}>{label}</a>
         ))}
         {resume && <a className="btn solid small" href={resume.url} target="_blank" rel="noreferrer">Résumé</a>}
       </nav>
