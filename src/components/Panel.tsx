@@ -2,6 +2,7 @@ import { memo, type ReactNode, type RefObject } from 'react'
 import { childrenOf, contactLinks, get, isLive, leafCount, linksOf, pathTo, relatedOf, routeOf, sectionOf, suggest, type AtlasNode, type Link } from '../content/index.ts'
 import type { Route } from '../app/hooks.ts'
 import { Flow, Scene } from './Visuals.tsx'
+import { hops } from '../network/brain.ts'
 
 interface Props {
   route: Route
@@ -180,6 +181,18 @@ function Outline({ id }: { id: string }) {
   )
 }
 
+/** Step to the neighbouring neuron on either side: siblings, in reading order. */
+function Hop({ id }: { id: string }) {
+  const { prev, next } = hops(id)
+  if (!prev || !next) return null
+  return (
+    <nav className="hop" aria-label="Neighbouring entries">
+      <a href={routeOf(prev)} aria-label={`Previous: ${get(prev).title}`}><span aria-hidden="true">‹</span> {get(prev).title}</a>
+      <a href={routeOf(next)} aria-label={`Next: ${get(next).title}`}>{get(next).title} <span aria-hidden="true">›</span></a>
+    </nav>
+  )
+}
+
 export const Panel = memo(function Panel({ route, titleRef, onBack, full, onFull }: Props) {
   const node = get(route.id)
   const open = route.view !== 'node' || route.id !== 'root'
@@ -198,6 +211,7 @@ export const Panel = memo(function Panel({ route, titleRef, onBack, full, onFull
     <aside className="panel" aria-label="Reading view" data-section={route.view === 'node' ? sectionOf(node.id) : undefined}>
       <div className="panel-bar">
         <button type="button" onClick={onBack}><span aria-hidden="true">←</span> Back</button>
+        {route.view === 'node' && <Hop id={node.id} />}
         <span>
           {full !== undefined && (
             <button type="button" aria-pressed={full} onClick={() => onFull(!full)}>

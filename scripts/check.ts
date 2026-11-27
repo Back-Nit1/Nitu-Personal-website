@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { nodes, byId, childrenOf, relatedOf, routeOf, resolve, pathTo } from '../src/content/index.ts'
 import { buildLayout, viewOf } from '../src/network/layout.ts'
+import { pos3, shape, hops } from '../src/network/brain.ts'
 
 const count = (kind: string) => nodes.filter((n) => n.kind === kind).length
 assert.equal(count('section'), 6, 'six main branches')
@@ -78,6 +79,18 @@ for (const [portrait, compact] of [[false, false], [false, true], [true, true]])
     const v = viewOf(n.id, compact)
     assert.ok(v.awake.has(n.id) && v.focus.length > 0, `${n.id}: view is usable`)
   }
+}
+
+// The 3D brain: every neuron sits inside the brain, apart from its siblings, and hops form a loop.
+for (const n of nodes) {
+  const p = pos3[n.id]
+  assert.ok(p && p.every(Number.isFinite), `${n.id}: has a place in the brain`)
+  assert.ok(shape(p) <= 1.001, `${n.id}: sits inside the brain`)
+  for (const t of childrenOf(n.id))
+    for (const u of childrenOf(n.id))
+      if (t.id < u.id) assert.ok(Math.hypot(...pos3[t.id].map((v, i) => v - pos3[u.id][i])) > 0.04, `${t.id} and ${u.id} overlap in the brain`)
+  const { next } = hops(n.id)
+  if (next) assert.equal(hops(next).prev, n.id, `${n.id}: hop next then prev returns`)
 }
 
 console.log(`ok — ${nodes.length} nodes, ${required.length} required connections, 3 layouts`)

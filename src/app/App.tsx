@@ -1,10 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { get, routeOf } from '../content/index.ts'
 import { Network } from '../network/Network.tsx'
+import { hops } from '../network/brain.ts'
 import { Header, Footer } from '../components/Chrome.tsx'
 import { Panel } from '../components/Panel.tsx'
 import { Landing } from '../components/Landing.tsx'
 import { useMedia, useRoute, useSize } from './hooks.ts'
+
+// The 3D brain loads on its own, after the page; without WebGL the flat network stands in.
+const Brain = lazy(() => import('../network/Brain.tsx'))
+const webgl = (() => {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2')
+  } catch {
+    return false
+  }
+})()
 
 export function App() {
   const route = useRoute()
@@ -53,6 +64,19 @@ export function App() {
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   }, [open, parent])
+
+  // Arrow keys hop between neighbouring neurons while one is open.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!open || view !== 'node' || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      if ((e.target as Element).closest?.('input, textarea, select, [contenteditable]')) return
+      const to = hops(id)[e.key === 'ArrowLeft' ? 'prev' : 'next']
+      if (to) location.hash = routeOf(to)
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [open, view, id])
 
   // The home page keeps its place underneath while something is open: lock its scroll, don't reset it.
   useEffect(() => {
@@ -110,7 +134,13 @@ export function App() {
       <Header />
       <div className="atlas" data-asleep={(asleep && !open) || undefined}>
         <div className="stage" ref={stageRef}>
-          <Network active={id} compact={!wide} portrait={portrait} w={w} h={h} rect={rect} />
+          {webgl ? (
+            <Suspense fallback={null}>
+              <Brain active={id} compact={!wide} w={w} h={h} rect={rect} paused={asleep && !open} />
+            </Suspense>
+          ) : (
+            <Network active={id} compact={!wide} portrait={portrait} w={w} h={h} rect={rect} />
+          )}
         </div>
         <div id="reading">
           <Panel route={route} titleRef={titleRef} onBack={onBack} full={wide ? full : undefined} onFull={setExpanded} />

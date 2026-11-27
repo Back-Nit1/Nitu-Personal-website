@@ -52,7 +52,7 @@ function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-name">
       <div className="hero-copy">
-        <p className="hero-hint">Tap a branch in the network above to open it, or scroll for the short version.</p>
+        <p className="hero-hint">Tap a glowing neuron in the brain above to fly in, or scroll for the short version.</p>
         <h1 id="hero-name" className="hero-name">{hero.name}</h1>
         <p className="hero-role">{hero.role}</p>
         <p className="hero-line">{hero.line}</p>
