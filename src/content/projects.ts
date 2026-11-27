@@ -493,43 +493,6 @@ export const projects: AtlasNode[] = [
     note: 'Source: Sentinel /sentinel README. README mentions eight scenarios but reports 7/7; stating the reported result.',
   },
   {
-    id: 'macroleague',
-    kind: 'project',
-    title: 'MacroLeague',
-    parent: 'products',
-    eyebrow: 'Working app / Expo and Supabase',
-    lead: 'Nutrition tracking with a little friendly competition.',
-    body: [
-      'A campus first mobile app that pairs meal logging with leagues, challenges, and rewards, so tracking feels less like bookkeeping. You score your day against your own goals and climb a leaderboard of people you actually know.',
-      'The database, not the client, owns every number that matters. XP, points, streaks, and standings are computed server side, so the leaderboard can’t be gamed from the app.',
-    ],
-    contribution: 'Mobile product and interface development.',
-    stack: ['React Native', 'Expo', 'NativeWind', 'Supabase'],
-    outcome: 'Onboarding · logging · challenges · rewards',
-    context:
-      'A working app with no public adoption numbers yet. Partnerships with grocery chains are conversations, not agreements.',
-    details: [
-      'Rewards are bounded on purpose: points reward consistency, with hard caps on volume, so grinding meal logs isn’t a strategy.',
-      'Meals are entered in plain language, resolved against USDA FoodData Central and Open Food Facts, and shown as an editable draft. Nothing is saved until you confirm.',
-      'Redemption issues a server generated code built for a real cashier, with an alphabet that avoids look alike characters.',
-      'Dining halls for seven New Jersey schools are built in, with Rutgers as the anchor campus.',
-    ],
-    flow: ['Onboarding', 'Meal logging', 'Challenges', 'Rewards'],
-    visual: 'macroleague',
-    screens: [
-      {
-        src: 'macroleague/welcome.webp',
-        alt: 'MacroLeague welcome screen with the headline Track your food, climb your league, a sample nutrition score card, and sign in buttons.',
-        caption: 'The welcome screen of the deployed web build. The score card is sample content in the app, not a real user.',
-      },
-    ],
-    links: [
-      { label: 'Live app (sign up required)', url: 'https://macro-league.vercel.app/' },
-      { label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/MacroLeagueDemo' },
-    ],
-    related: ['volleyball', 'palura'],
-  },
-  {
     id: 'auspex',
     kind: 'project',
     title: 'Auspex',
@@ -669,7 +632,6 @@ export const projects: AtlasNode[] = [
         caption: 'The dashboard redesign: one headline number and the year over year comparison as a sentence. Sample data from the assessment.',
       },
     ],
-    related: ['macroleague'],
     note: 'Project specific stack is not established; do not invent a framework.',
   },
   {

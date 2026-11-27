@@ -11,7 +11,7 @@ export const entries: AtlasNode[] = [
     lead: 'Computer science meets cell biology and neuroscience.',
     body: [
       'I study at Rutgers New Brunswick, working toward a B.S. in Computer Science and a B.A. in Cell Biology and Neuroscience. I expect to graduate in May 2028, and I hold a 3.91 GPA.',
-      'Outside class, I’m part of Road to Silicon Valley, the Rutgers Entrepreneurial Society, Launch Circuit, and Grey Matter Society Venture Labs.',
+      'Outside class, I’m part of the Road to Silicon Valley program and the Rutgers Entrepreneurial Society.',
     ],
     tags: ['Rutgers New Brunswick', 'CS + neuroscience'],
     related: ['neuroscience', 'rl'],
@@ -26,8 +26,7 @@ export const entries: AtlasNode[] = [
     lead: 'I started out premed. Building things changed my mind.',
     body: [
       'I was a premed student planning to become a doctor. Over time I found the space just wasn’t for me. What I liked was the idea of building and creating technology, and constantly learning how a field actually works.',
-      'In November 2025 I started building my first startup, PALURA, a software solution that helps children with reading and writing through video games. As I did outreach, talked to customers, and kept improving it, I slowly stopped enjoying the idea of becoming a doctor and got far more passionate about building.',
-      'After exploring hackathons and building more, I knew I wanted to go into engineering specifically. That’s where I see my future.',
+      'In November 2025 I started building my first startup, PALURA, a software solution that helps children with reading and writing through video games. By February 2026, as I did outreach, talked to customers, and kept improving it, I slowly let go of the idea of becoming a doctor and got far more passionate about building.',
     ],
     tags: ['Premed', 'Startups', 'Engineering'],
     related: ['penn', 'palura', 'neuropath'],
@@ -46,23 +45,8 @@ export const entries: AtlasNode[] = [
       'Working in the hospital also showed me that medicine specifically wasn’t the path for me. That’s when I decided to pivot out of premed completely.',
     ],
     tags: ['Patient care', 'Healthcare workflows', 'Night shifts'],
-    related: ['pivot', 'palura', 'neuropath', 'meridian', 'shadowing'],
+    related: ['pivot', 'palura', 'neuropath', 'meridian'],
     note: 'Moved from Experience to My story at Nitu’s request, Oct 2026. No dates supplied.',
-  },
-  {
-    id: 'shadowing',
-    kind: 'entry',
-    title: 'Shadowing at RWJ',
-    parent: 'story',
-    eyebrow: 'Clinical exposure / Shadowing',
-    lead: 'Seeing how bladder tumors are treated, up close.',
-    body: [
-      'I shadowed Dr. Saum Ghoudhoussipour at Robert Wood Johnson, an oncologist and urologist.',
-      'I learned about the robotic surgeries used to destroy tumors in the bladder, and about the drugs and therapies used to do the same.',
-    ],
-    tags: ['Shadowing', 'Oncology', 'Urology', 'Robotic surgery'],
-    related: ['penn', 'pivot'],
-    note: 'Physician name spelled as supplied by Nitu; confirm spelling. No dates or hours supplied. Moved from Experience to My story at Nitu’s request, Oct 2026.',
   },
   {
     id: 'origin',
@@ -72,10 +56,9 @@ export const entries: AtlasNode[] = [
     eyebrow: 'Personal motivation',
     lead: 'PALURA grew out of something I lived.',
     body: [
-      'My own experience with reading and speech support helped inspire PALURA.',
-      'I wanted practice to feel like part of a game: something a child chooses to come back to.',
+      'I grew up with ASD and ADHD, which meant years of speech therapy and reading therapy. My parents spent nearly everything they had trying to find support that actually helped.',
+      'Along the way I noticed how few tools combine real learning with something a kid actually wants to do. That gap is why I built PALURA: practice that feels like a game a child chooses to come back to.',
     ],
-    tags: ['PALURA', 'Learning', 'Accessible experiences'],
     related: ['palura', 'games'],
   },
   // Experience
@@ -159,7 +142,7 @@ export const entries: AtlasNode[] = [
     eyebrow: 'Community & entrepreneurship',
     lead: 'Putting on events for student founders.',
     body: [
-      'I’m VP of Events for Rutgers Road to Silicon Valley, and I’m involved with The Forward Society and Launch Circuit.',
+      'I’m VP of Events for Rutgers Road to Silicon Valley, and part of the Rutgers Entrepreneurial Society.',
       'The work is organizing events, reaching out to mentors, and helping student founders find the resources they need.',
     ],
     tags: ['Events', 'Mentor outreach', 'Founder community'],
@@ -286,7 +269,7 @@ export const entries: AtlasNode[] = [
       'I’ve been a varsity volleyball athlete. Teamwork and getting the timing right are useful on a court, too.',
     ],
     tags: ['Volleyball', 'Teamwork'],
-    related: ['macroleague', 'nomos'],
+    related: ['nomos'],
   },
   {
     id: 'games',
@@ -322,11 +305,8 @@ export const entries: AtlasNode[] = [
     title: 'Why the Greek names?',
     parent: 'offduty',
     eyebrow: 'A small naming habit',
-    lead: 'Nomos. Kairos. Themis.',
-    body: [
-      'I gravitate toward Greek inspired names, with Latin, Roman, and Norse influences as well.',
-      'Naming is a small creative thread running through the projects.',
-    ],
+    lead: 'Honestly, because Greek names are cool sounding. I can’t lie.',
+    body: ['Nomos, Kairos, Themis, Metis. That’s the whole reason.'],
     tags: ['Mythology', 'Language', 'Project names'],
     related: ['nomos', 'kairos', 'themis'],
   },

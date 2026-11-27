@@ -68,7 +68,6 @@ function Fact({ term, children, wide }: { term: string; children: ReactNode; wid
 function Reading({ node }: { node: AtlasNode }) {
   const kids = childrenOf(node.id)
   const related = relatedOf(node.id).map(get)
-  const chips = node.stack ?? node.tags
   return (
     <>
       {node.lead && <p className="lead">{node.lead}</p>}
@@ -104,11 +103,6 @@ function Reading({ node }: { node: AtlasNode }) {
         </figure>
       ))}
 
-      {chips && (
-        <ul className="chips" aria-label={node.stack ? 'Stack' : 'Themes'}>
-          {chips.map((c) => <li key={c}>{c}</li>)}
-        </ul>
-      )}
 
       {node.details && (
         <details className="more">

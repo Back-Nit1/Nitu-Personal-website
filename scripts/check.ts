@@ -7,8 +7,8 @@ import { pos3, shape, hops } from '../src/network/brain.ts'
 const count = (kind: string) => nodes.filter((n) => n.kind === kind).length
 assert.equal(count('section'), 6, 'six main branches')
 assert.equal(count('group'), 5, 'five project groups')
-assert.equal(count('project'), 21, '21 projects')
-assert.equal(count('entry'), 21, '21 story/experience/research/personal entries')
+assert.equal(count('project'), 20, '20 projects')
+assert.equal(count('entry'), 20, '20 story/experience/research/personal entries')
 assert.equal(new Set(nodes.map((n) => n.id)).size, nodes.length, 'IDs are unique')
 assert.equal(new Set(nodes.map((n) => n.slug ?? n.id)).size, nodes.length, 'slugs are unique')
 

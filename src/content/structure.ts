@@ -17,7 +17,7 @@ export const structure: AtlasNode[] = [
     eyebrow: 'How I got here',
     lead: 'I build software: full stack products, applied ML, and agents.',
     body: [
-      'I started out premed and moved into engineering after building my first startup, with night shifts at Penn Medicine and shadowing at RWJ along the way. I’m studying computer science alongside cell biology and neuroscience. Patient care and lab work are part of how I got here, and they still shape what I choose to build.',
+      'I started out premed and moved into engineering after building my first startup, with night shifts at Penn Medicine along the way. I’m studying computer science alongside cell biology and neuroscience. Patient care and lab work are part of how I got here, and they still shape what I choose to build.',
     ],
   },
   {
@@ -37,7 +37,7 @@ export const structure: AtlasNode[] = [
     title: 'Projects',
     parent: 'root',
     eyebrow: 'What I’ve built',
-    lead: 'Twenty one builds. Some shipped, some are still experiments.',
+    lead: 'Twenty builds. Some shipped, some are still experiments.',
     body: [
       'They’re grouped by the question each one is chasing. Each entry says what it actually is: a simulation, a prototype, a shipped product, or an idea still on the bench.',
     ],

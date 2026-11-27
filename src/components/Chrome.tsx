@@ -14,7 +14,6 @@ const sections = [
 export function Header() {
   return (
     <header className="head">
-      <a className="identity" href="#/">Nityanth Maramreddy</a>
       <nav className="head-nav" aria-label="Sections">
         {sections.map(([id, label]) => (
           <a key={id} href={routeOf(id)}>{label}</a>

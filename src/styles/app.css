@@ -133,7 +133,7 @@ html[data-open] {
   z-index: 6;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   padding: 12px var(--gutter);
   pointer-events: none;
