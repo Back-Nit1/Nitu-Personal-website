@@ -186,7 +186,8 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
     const el = net.current
     if (!el) return
     const onWheel = (e: WheelEvent) => {
-      if (compact && !e.ctrlKey) return
+      // Over the home page the wheel scrolls the page; pinch still zooms.
+      if ((compact || active === 'root') && !e.ctrlKey) return
       e.preventDefault()
       const r = el.getBoundingClientRect()
       const mx = e.clientX - r.left - r.width / 2
@@ -199,7 +200,7 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [compact, w, h])
+  }, [compact, active, w, h])
 
   if (!w || !h) return null
 
@@ -212,7 +213,9 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
     ? { x: 22, y: 46 }
     : compact
       ? { x: Math.min(110, w * 0.27), y: 62 }
-      : { x: Math.min(150, rect.w * 0.17), y: 84 }
+      : active === 'root'
+        ? { x: Math.min(90, rect.w * 0.1), y: 70 }
+        : { x: Math.min(150, rect.w * 0.17), y: 84 }
   const base = fit(layout, view.focus, frame, pad, leaf && !compact ? active : undefined)
   const cx = w / 2
   const cy = h / 2
@@ -290,6 +293,7 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
       ref={net}
       className={`net${dragging ? ' dragging' : ''}`}
       data-open={active !== 'root' || undefined}
+      data-home={active === 'root' || undefined}
       aria-label="Neural network"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

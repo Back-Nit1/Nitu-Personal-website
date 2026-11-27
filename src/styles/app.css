@@ -7,6 +7,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   scrollbar-color: #333 transparent;
+  /* Locking scroll while the atlas is open must not change the page width, or the page reflows and loses its place. */
+  scrollbar-gutter: stable;
 }
 
 ::selection {
@@ -71,83 +73,94 @@ ul, ol {
   border-radius: 8px;
 }
 
-/* ---------- Shell ---------- */
+/* ---------- Shell ----------
+   The atlas (network + reading sheet) is a fixed layer. The home page scrolls
+   over it: its first screen is transparent, so the network is the hero. */
 
-.app {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
+html[data-open] {
+  overflow: hidden;
+}
+
+.atlas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Scrolled past the introduction: hide the network and stop its animations. */
+.atlas[data-asleep] .stage {
+  visibility: hidden;
+}
+.atlas[data-asleep] * {
+  animation-play-state: paused !important;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
 }
 
 .main {
   position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+  z-index: 1;
 }
 
-.stage {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 430px;
-}
-
-.app[data-open] .stage {
-  flex: none;
-  min-height: 0;
-  height: clamp(300px, 50svh, 470px);
+.app[data-open] .main {
+  visibility: hidden;
 }
 
 #reading:empty {
   display: none;
 }
 
-/* Clear of the breadcrumb that floats at the bottom edge. */
 #reading {
-  padding-bottom: 72px;
+  position: fixed;
+  z-index: 8;
+  inset: 0;
 }
 
 @media (min-width: 900px) {
-  .app {
-    height: 100dvh;
-    overflow: clip;
-  }
-
-  .stage,
-  .app[data-open] .stage {
-    position: absolute;
-    inset: 0;
-    height: auto;
-    min-height: 0;
-  }
-
   #reading {
-    position: absolute;
     inset: 0 0 0 auto;
     width: calc(var(--panel-w) + 12px);
-    padding: 0;
   }
 }
 
-/* ---------- Header: a mark in the corner, not a bar ---------- */
+/* ---------- Header ---------- */
 
 .head {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  padding: 18px 20px;
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
   pointer-events: none;
 }
+
+/* A glass bar fades in once the page moves. */
+@supports (animation-timeline: scroll()) {
+  .head {
+    animation: head-bar linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 140px;
+  }
+}
+@keyframes head-bar {
+  from { background: transparent; backdrop-filter: none; border-bottom-color: transparent; }
+  to { background: rgb(0 0 0 / 0.72); backdrop-filter: blur(14px) saturate(1.4); }
+}
+.head { border-bottom: 1px solid rgb(255 255 255 / 0.06); }
 
 .identity {
   display: flex;
   align-items: baseline;
   gap: 12px;
   text-decoration: none;
-  min-height: 44px;
+  min-height: 40px;
+  align-items: center;
   pointer-events: auto;
 }
 
@@ -156,27 +169,75 @@ ul, ol {
   letter-spacing: -0.04em;
 }
 
-.head h1 {
+.head-name {
   font: 400 11px/1.2 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-@media (max-width: 479px) {
-  .head {
-    padding: 10px 14px;
-  }
-  .head h1 {
-    letter-spacing: 0.08em;
+.head-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.head-nav > a:not(.btn) {
+  padding: 10px 12px;
+  font: 400 13.5px/1 var(--sans);
+  color: var(--muted);
+  text-decoration: none;
+  transition: color var(--quick);
+}
+
+.head-nav > a:not(.btn):hover {
+  color: var(--ink);
+}
+
+.head-nav .btn {
+  margin-left: 8px;
+}
+
+/* Inside the atlas only the name stays, over the graph; the sheet has its own controls. */
+.app[data-open] .head {
+  right: calc(var(--panel-w) + 12px);
+  animation: none;
+  background: none;
+  backdrop-filter: none;
+  border-color: transparent;
+}
+
+.app[data-open] .head-nav {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .app[data-open] .head {
+    display: none;
   }
 }
 
-/* ---------- Footer: breadcrumbs floating over the graph ---------- */
+@media (max-width: 719px) {
+  .head-nav > a:not(.btn) {
+    display: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .head {
+    padding: 8px 14px;
+  }
+  .head-name {
+    display: none;
+  }
+}
+
+/* ---------- Atlas footer: breadcrumbs under the graph, wide screens only ---------- */
 
 #sections {
   position: fixed;
-  inset: auto 0 0 0;
+  inset: auto calc(var(--panel-w) + 12px) 0 0;
   z-index: 4;
   pointer-events: none;
 }
@@ -187,8 +248,7 @@ ul, ol {
   align-items: center;
   justify-content: space-between;
   gap: 6px 24px;
-  padding: 26px 20px 8px;
-  background: linear-gradient(to top, var(--bg) 35%, transparent);
+  padding: 26px 20px 14px;
   font: 400 12px/1.4 var(--mono);
 }
 
@@ -236,31 +296,6 @@ ul, ol {
   font-weight: 500;
 }
 
-.hint {
-  color: var(--muted);
-}
-
-@media (min-width: 900px) {
-  /* Over the graph the labels carry their own halo; no wash needed. */
-  .foot {
-    background: none;
-    padding-bottom: 14px;
-  }
-  /* Beside the reading sheet, the footer stays in the graph's half. */
-  .app[data-open] #sections {
-    right: calc(var(--panel-w) + 12px);
-  }
-}
-
-@media (max-width: 479px) {
-  .foot {
-    padding: 22px 14px 6px;
-  }
-  .hint {
-    display: none;
-  }
-}
-
 /* ---------- Network ---------- */
 
 .net {
@@ -276,6 +311,35 @@ ul, ol {
 /* While dragging, the view follows the pointer with no easing. */
 .net.dragging {
   cursor: grabbing;
+}
+
+/* At home a vertical swipe scrolls the page; sideways drags still pan. */
+.net[data-home] {
+  touch-action: pan-y;
+}
+
+.net[data-home] .see-all {
+  display: none;
+}
+
+/* The introduction beside it already says this. */
+.net[data-home] .node[data-kind='root'] .sub {
+  display: none;
+}
+
+/* Over the graph, the name keeps a backing so labels never run under it. */
+.app[data-open] .identity {
+  padding: 0 12px 0 8px;
+  margin-left: -8px;
+  background: rgb(0 0 0 / 0.85);
+  border-radius: 6px;
+}
+
+/* On phones the introduction already carries the name. */
+@media (max-width: 899px) {
+  .net[data-home] .node[data-kind='root'] .label {
+    display: none;
+  }
 }
 
 .net.dragging .edges > g,
@@ -660,16 +724,21 @@ ul, ol {
 
 .panel {
   --pad: 28px;
-  background: rgb(0 0 0 / 0.9);
-  border-top: 1px solid var(--line-strong);
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #000;
+  animation: sheet-up 380ms var(--ease);
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
 }
 
 @media (min-width: 900px) {
   .panel {
-    height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-top: 0;
+    background: rgb(0 0 0 / 0.92);
+    backdrop-filter: blur(8px);
     border-left: 1px solid var(--line-strong);
     animation: arrive 360ms var(--ease);
   }
@@ -688,7 +757,7 @@ ul, ol {
   display: flex;
   justify-content: space-between;
   padding: 8px calc(var(--pad) - 8px);
-  background: transparent;
+  background: linear-gradient(#000 70%, transparent);
   font: 400 12px/1 var(--mono);
   letter-spacing: 0.04em;
 }

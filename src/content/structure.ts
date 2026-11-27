@@ -37,7 +37,7 @@ export const structure: AtlasNode[] = [
     title: 'Projects',
     parent: 'root',
     eyebrow: 'What I’ve built',
-    lead: 'Seventeen builds. Some shipped, some are still experiments.',
+    lead: 'Twenty one builds. Some shipped, some are still experiments.',
     body: [
       'They’re grouped by the question each one is chasing. Each entry says what it actually is: a simulation, a prototype, a shipped product, or an idea still on the bench.',
     ],

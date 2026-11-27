@@ -4,7 +4,7 @@ import { projects } from './projects.ts'
 import { entries } from './entries.ts'
 
 export type { AtlasNode, SectionId, VisualId, Link } from './types.ts'
-export { contactLinks, recovering } from './site.ts'
+export { contactLinks } from './site.ts'
 
 export const nodes: AtlasNode[] = [...structure, ...entries, ...projects]
 
@@ -70,9 +70,13 @@ const bySlug = new Map(nodes.map((n) => [n.slug ?? n.id, n.id]))
  * Hash → node ID. A stale or shortened path still resolves through its last
  * segment, so `#/nomos` finds Nomos. Returns undefined for unknown routes.
  */
+/** Addresses people guess. */
+const aliases: Record<string, string> = { contact: 'connect', about: 'story', work: 'projects', home: 'root' }
+
 export function resolve(hash: string): string | undefined {
-  const clean = '#/' + hash.replace(/^#\/?/, '').replace(/\/+$/, '')
-  return byRoute.get(clean) ?? bySlug.get(clean.split('/').pop() ?? '')
+  const clean = '#/' + hash.replace(/^#\/?/, '').replace(/\/+$/, '').toLowerCase()
+  const last = clean.split('/').pop() ?? ''
+  return byRoute.get(clean) ?? bySlug.get(last) ?? aliases[last]
 }
 
 // --- Cross-connections: undirected, deduplicated ---

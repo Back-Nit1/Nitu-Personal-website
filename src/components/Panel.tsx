@@ -1,5 +1,5 @@
 import { memo, type ReactNode, type RefObject } from 'react'
-import { childrenOf, contactLinks, recovering, get, leafCount, pathTo, relatedOf, routeOf, sectionOf, suggest, type AtlasNode } from '../content/index.ts'
+import { childrenOf, contactLinks, get, leafCount, pathTo, relatedOf, routeOf, sectionOf, suggest, type AtlasNode } from '../content/index.ts'
 import type { Route } from '../app/hooks.ts'
 import { Flow, Scene } from './Visuals.tsx'
 
@@ -56,18 +56,7 @@ function Reading({ node }: { node: AtlasNode }) {
     <>
       {node.lead && <p className="lead">{node.lead}</p>}
 
-      {node.visual && <Scene id={node.visual} />}
-      {node.flow && <Flow steps={node.flow} />}
-
-      {node.body?.map((p) => <p key={p}>{p}</p>)}
-
-      {node.screens?.map((s) => (
-        <figure className="figure shot" key={s.src}>
-          <img src={`${import.meta.env.BASE_URL}${s.src}`} alt={s.alt} loading="lazy" decoding="async" />
-          <figcaption>{s.caption}</figcaption>
-        </figure>
-      ))}
-
+      {/* What it did comes first: a busy reader gets the outcome before the story. */}
       {(node.contribution || node.outcome || node.recognition) && (
         <dl className="facts">
           {node.contribution && <Fact term="My part">{node.contribution}</Fact>}
@@ -81,6 +70,27 @@ function Reading({ node }: { node: AtlasNode }) {
         </dl>
       )}
       {!node.outcome && node.context && <p className="scope solo">{node.context}</p>}
+
+      {node.links && (
+        <p className="actions">
+          {node.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>)}
+        </p>
+      )}
+
+
+      {node.visual && <Scene id={node.visual} />}
+      {node.flow && <Flow steps={node.flow} />}
+
+      {node.body?.map((p) => <p key={p}>{p}</p>)}
+
+      {node.screens?.map((s) => (
+        <figure className="figure shot" key={s.src}>
+          <a href={`${import.meta.env.BASE_URL}${s.src}`} target="_blank" rel="noreferrer" title="Open full size">
+            <img src={`${import.meta.env.BASE_URL}${s.src}`} alt={s.alt} loading="lazy" decoding="async" />
+          </a>
+          <figcaption>{s.caption}</figcaption>
+        </figure>
+      ))}
 
       {chips && (
         <ul className="chips" aria-label={node.stack ? 'Stack' : 'Themes'}>
@@ -97,19 +107,12 @@ function Reading({ node }: { node: AtlasNode }) {
         </details>
       )}
 
-      {node.links && (
-        <p className="actions">
-          {node.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>)}
-        </p>
-      )}
-
       {node.id === 'connect' &&
         (contactLinks.length ? (
           <>
             <p className="actions">
               {contactLinks.map((l) => <a key={l.url} href={l.url} rel="noreferrer">{l.label} ↗</a>)}
             </p>
-            <p className="scope">Main GitHub: {recovering.handle} | {recovering.note}</p>
           </>
         ) : (
           <p className="scope solo">Contact links aren’t up yet.</p>

@@ -16,8 +16,8 @@ export const projects: AtlasNode[] = [
     contribution: 'Built with a team of four.',
     stack: ['Python', 'JAX', 'MAPPO', 'MuJoCo', 'OSMnx'],
     outcome: '24 training agents → 6,000+ evaluation agents',
-    context: 'Simulation results. This has not been deployed on real vehicles.',
-    recognition: 'Top 4 finalist · YC × HUD RL Environments Hackathon',
+    context: 'Simulation results: about 10× fewer collisions per vehicle and rule compliance up from 89% to 95%. This has not been deployed on real vehicles.',
+    recognition: 'Top 4 finalist and Most Viral · YC × HUD RL Environments Hackathon',
     details: [
       'The environment is a vectorized JAX kinematic bicycle model. Cars follow routes planned on the real street graph, observe their nearest neighbors, and respawn onto fresh routes when they finish, so throughput of completed trips is the headline metric.',
       'Training is centralized and execution is decentralized: one shared actor, a centralized critic that sees a pooled summary of the scene, and every car acting on its own observations.',
@@ -29,12 +29,12 @@ export const projects: AtlasNode[] = [
     visual: 'nomos',
     screens: [
       {
-        src: 'nomos/fleet-2d.png',
+        src: 'nomos/fleet-2d.webp',
         alt: 'Top down plot of a simulated fleet of cars as blue dots on the San Francisco road network, with a step counter and crash count.',
         caption: 'A plot of the simulated fleet on San Francisco’s road network, from an earlier working build. Simulation output.',
       },
       {
-        src: 'nomos/fleet-3d.png',
+        src: 'nomos/fleet-3d.webp',
         alt: 'A 3D globe view of simulated cars driving over San Francisco street imagery, with a timeline.',
         caption: 'The same kind of run in a 3D view over real street imagery. The imagery is real, the vehicles are simulated.',
       },
@@ -77,12 +77,12 @@ export const projects: AtlasNode[] = [
     visual: 'naigos',
     screens: [
       {
-        src: 'naigos/policy-comparison.png',
+        src: 'naigos/policy-comparison.webp',
         alt: 'Four map panels of the Owens Valley comparing an untrained policy, the trained policy, a direct route, and an avoid and wait heuristic, with survival and detection numbers.',
         caption: 'Logged rollouts on the same seeds: untrained, trained, direct route, and an avoid and wait heuristic. One seed, one theatre.',
       },
       {
-        src: 'naigos/replay.png',
+        src: 'naigos/replay.webp',
         alt: 'Top down replay viewer of Owens Valley terrain with four aircraft trails, threat markers, and a sidebar of simulation metrics.',
         caption: 'The replay viewer in top down mode, playing a recorded simulation. Terrain imagery tiles did not load here, so the map is tinted.',
       },
@@ -115,12 +115,12 @@ export const projects: AtlasNode[] = [
     visual: 'palura',
     screens: [
       {
-        src: 'palura/level-sketch.png',
+        src: 'palura/level-sketch.webp',
         alt: 'Hand drawn side view level layout with a golem, bats, a spawn trigger, and a note that chains unlock the cave entrance.',
         caption: 'A hand drawn level sketch for a Caverunner stage. A design sketch, not gameplay.',
       },
       {
-        src: 'palura/pronunciation-wireframe.png',
+        src: 'palura/pronunciation-wireframe.webp',
         alt: 'Grayscale phone wireframe of a speak the word screen showing the word cat, a microphone, a waveform, and star feedback.',
         caption: 'Wireframe of the speak the word step from the design materials. A wireframe, not a screenshot of the build.',
       },
@@ -155,7 +155,7 @@ export const projects: AtlasNode[] = [
     visual: 'seqra',
     screens: [
       {
-        src: 'seqra/candidates.png',
+        src: 'seqra/candidates.webp',
         alt: 'Seqra interface after a query, with five ranked candidate peptides, property bars, a scoring radar, a residue editor, and a FASTA export panel.',
         caption: 'The web frontend after a query, scoring a generated candidate with the project’s own scoring code. Candidates are heuristic picks, not validated treatments.',
       },
@@ -194,22 +194,22 @@ export const projects: AtlasNode[] = [
     visual: 'meridian',
     screens: [
       {
-        src: 'meridian/intake.png',
+        src: 'meridian/intake.webp',
         alt: 'Meridian patient intake line: editable caller answers to the red flag questions, next to an empty call panel.',
         caption: 'Patient side: the intake line. Synthetic patient data.',
       },
       {
-        src: 'meridian/call.png',
+        src: 'meridian/call.webp',
         alt: 'Meridian call transcript alternating between the agent’s questions and the patient’s answers, with the live voice option below.',
         caption: 'The scripted call plays back one question at a time.',
       },
       {
-        src: 'meridian/slots.png',
+        src: 'meridian/slots.webp',
         alt: 'Appointment options listed with distance, timing, estimated cost, and prior authorization status.',
         caption: 'Appointment options with distance, timing, and estimated cost.',
       },
       {
-        src: 'meridian/worklist.png',
+        src: 'meridian/worklist.webp',
         alt: 'Meridian nurse worklist table showing urgency, disposition, insurance, and review status for each referral.',
         caption: 'Doctor side: the nurse worklist. Approving confirms the booking. Synthetic patient data.',
       },
@@ -247,17 +247,17 @@ export const projects: AtlasNode[] = [
     flow: ['Fund escrow', 'Cover milestone', 'Submit proof', 'Approvers decide', 'Release payout'],
     screens: [
       {
-        src: 'covenant/home.png',
+        src: 'covenant/home.webp',
         alt: 'Covenant home page: "Crowdfunding with enforced accountability", with buttons to view or create campaigns.',
         caption: 'The home page. Wallet address hidden.',
       },
       {
-        src: 'covenant/history.png',
+        src: 'covenant/history.webp',
         alt: 'Covenant campaign history page listing retired contract versions and the campaigns that ran on each.',
         caption: 'Campaign history: each retired contract version stays readable on chain. Creator addresses hidden.',
       },
       {
-        src: 'covenant/dashboard.png',
+        src: 'covenant/dashboard.webp',
         alt: 'Covenant creator dashboard showing a reputation score, campaign totals, and the creator’s campaigns.',
         caption: 'The creator dashboard. Reputation only grows when reviewers approve milestone proof. Wallet address hidden.',
       },
@@ -294,7 +294,7 @@ export const projects: AtlasNode[] = [
     visual: 'kairos',
     screens: [
       {
-        src: 'kairos/run.png',
+        src: 'kairos/run.webp',
         alt: 'Kairos run page: five opportunities scanned, three discarded, each tied to the deterministic check that rejected it.',
         caption: 'One run on the demo catalog. Each rejection names the rule that fired. A rule based dry run with no model call, on demo data.',
       },
@@ -328,12 +328,12 @@ export const projects: AtlasNode[] = [
     visual: 'praedos',
     screens: [
       {
-        src: 'praedos/resume.png',
+        src: 'praedos/resume.webp',
         alt: 'Praedos resume page with an upload button and a list of saved PDF resumes, one marked as default.',
         caption: 'Resume vault. PDFs stay in the browser and you review every value read from one.',
       },
       {
-        src: 'praedos/playground.png',
+        src: 'praedos/playground.webp',
         alt: 'Praedos mapping playground: a form control described on the left, and the predicted field, confidence, decision, and reasons on the right.',
         caption: 'Mapping playground. An unknown field gets a confidence of 0 and a decision to skip.',
       },
@@ -368,7 +368,7 @@ export const projects: AtlasNode[] = [
     visual: 'cerno',
     screens: [
       {
-        src: 'cerno/session.png',
+        src: 'cerno/session.webp',
         alt: 'Cerno session report listing requirements with verdicts, a prompt timeline, unexpected file changes, a runtime test result, and analysis efficiency.',
         caption: 'The report for a scripted demo session. With no model key, the semantic requirements stay uncertain instead of guessed, and the test requirement is verified by a passing run.',
       },
@@ -401,22 +401,22 @@ export const projects: AtlasNode[] = [
     flow: ['Identify', 'Collect evidence', 'Classify', 'Policy decision'],
     screens: [
       {
-        src: 'themis/cases.png',
+        src: 'themis/cases.webp',
         alt: 'Themis investigator console listing synthetic dispute cases with status, merchant, classification, and amount.',
         caption: 'The case ledger. Fictional merchants and synthetic cases.',
       },
       {
-        src: 'themis/case.png',
+        src: 'themis/case.webp',
         alt: 'Themis case detail with a five step progress strip, the complaint, affected transactions, and the merchant identity.',
         caption: 'One case: the complaint, affected transactions, and what is known about the merchant.',
       },
       {
-        src: 'themis/merchants.png',
+        src: 'themis/merchants.webp',
         alt: 'Themis merchants table with known descriptors, case counts, recent trend, and risk signals.',
         caption: 'Merchant memory: descriptors, case counts, and risk signals. Fictional merchants.',
       },
       {
-        src: 'themis/review.png',
+        src: 'themis/review.webp',
         alt: 'Themis human review queue showing an escalated case, the reason, the agent’s proposal and confidence, and disabled decision controls.',
         caption: 'The human review queue. Decisions are switched off in this read only deployment.',
       },
@@ -450,17 +450,17 @@ export const projects: AtlasNode[] = [
     flow: ['Investigate', 'Decide', 'Act', 'Readback verify'],
     screens: [
       {
-        src: 'sentinel/queue.png',
+        src: 'sentinel/queue.webp',
         alt: 'Sentinel dispute queue listing chargebacks with customer, amount, reason, deadline, and whether each was handled and verified.',
         caption: 'The dispute queue. Synthetic customers in Stripe test mode.',
       },
       {
-        src: 'sentinel/case.png',
+        src: 'sentinel/case.webp',
         alt: 'Sentinel case view with evidence from Salesforce and Gmail, the agent’s steps, and the end state verified in each system.',
         caption: 'One case: the evidence found, what the agent did, and the end state read back from each system.',
       },
       {
-        src: 'sentinel/evaluation.png',
+        src: 'sentinel/evaluation.webp',
         alt: 'Sentinel evaluation page showing seven of seven scenarios passed on the sandbox, with per scenario results.',
         caption: 'Evaluation on the sandbox: 7 of 7 scenarios passed, 1 skipped.',
       },
@@ -496,7 +496,7 @@ export const projects: AtlasNode[] = [
     visual: 'macroleague',
     screens: [
       {
-        src: 'macroleague/welcome.png',
+        src: 'macroleague/welcome.webp',
         alt: 'MacroLeague welcome screen with the headline Track your food, climb your league, a sample nutrition score card, and sign in buttons.',
         caption: 'The welcome screen of the deployed web build. The score card is sample content in the app, not a real user.',
       },
@@ -529,12 +529,12 @@ export const projects: AtlasNode[] = [
     visual: 'auspex',
     screens: [
       {
-        src: 'auspex/new-analysis.png',
+        src: 'auspex/new-analysis.webp',
         alt: 'Auspex new analysis screen with fields for stake and payout, a paste a slip box, and an intake check.',
         caption: 'Slip intake: enter a position, then paste a slip or add legs one at a time. Test fixture session.',
       },
       {
-        src: 'auspex/ambiguous-leg.png',
+        src: 'auspex/ambiguous-leg.webp',
         alt: 'A leg flagged as needing resolution, with two matching events offered and none selected.',
         caption: 'An ambiguous leg stays open until a person picks the event. Nothing is guessed. Test fixture data.',
       },
@@ -595,12 +595,12 @@ export const projects: AtlasNode[] = [
     visual: 'outreach',
     screens: [
       {
-        src: 'hermes/candidates.png',
+        src: 'hermes/candidates.webp',
         alt: 'Hermes campaign page listing three fictional demo professors with scores, before any research has run.',
         caption: 'A research campaign in demo mode: ranked, scored candidates before research starts. Fictional people.',
       },
       {
-        src: 'hermes/draft-review.png',
+        src: 'hermes/draft-review.webp',
         alt: 'Hermes draft review: a researched candidate list on the left, and cited evidence beside an editable draft marked needs review on the right.',
         caption: 'Draft review: sources and an editable draft waiting for approval. Demo data, and Gmail is not connected.',
       },
@@ -630,12 +630,12 @@ export const projects: AtlasNode[] = [
     visual: 'autumn',
     screens: [
       {
-        src: 'autumn/homepage.png',
+        src: 'autumn/homepage.webp',
         alt: 'A hotel marketing homepage with the headline More guests find you, more of them book direct, beside a photo of a lodge at dusk.',
         caption: 'The homepage build, written for one reader: the owner of an independent hotel. Assessment work.',
       },
       {
-        src: 'autumn/dashboard.png',
+        src: 'autumn/dashboard.webp',
         alt: 'A marketing dashboard with a direct booking revenue headline, a funnel from ad impressions to bookings, and a chart compared with last year.',
         caption: 'The dashboard redesign: one headline number and the year over year comparison as a sentence. Sample data from the assessment.',
       },
@@ -663,5 +663,161 @@ export const projects: AtlasNode[] = [
     flow: ['Model the campus', 'Simulate spread', 'Compare interventions'],
     visual: 'campus',
     related: ['nomos'],
+  },
+  {
+    id: 'metis',
+    kind: 'project',
+    title: 'Metis',
+    parent: 'agents',
+    eyebrow: 'In development / Local first assistant',
+    lead: 'Say a thought out loud and get back tasks you can trace to what you said.',
+    body: [
+      'Metis is a voice first personal assistant. You speak or type a thought, and it turns that into proposals: tasks, events, plans, and reminders. Nothing becomes a task until you’ve reviewed it.',
+      'Every derived fact carries the source it came from, the version of that source, and the span it was read from. An unknown date stays unknown instead of being guessed, and a reminder only says it’s scheduled once the scheduler confirms it.',
+    ],
+    contribution: 'Solo build: API, extraction pipeline, retrieval, speech service, web app, and desktop shell.',
+    stack: ['Python', 'FastAPI', 'SQLite', 'Whisper', 'React', 'Tauri', 'AWS CDK'],
+    outcome: 'Every derived fact cites its source version',
+    context:
+      'A prototype. Local mode runs end to end with labelled test adapters for extraction, and one private development deployment exists. The AWS path is written and synthesized but not deployed.',
+    details: [
+      'Retrieval is hybrid: vector search alongside SQLite FTS5 lexical search, scoped to the owner, with each hit checked against the current version of its source.',
+      'Speech runs on its own faster whisper worker. A first pilot on three real recordings, on a small cloud VM, decoded at about 0.73 seconds per second of audio, and one clip with a transcript the user had corrected came back at a 4% word error rate. That is a pilot, not a benchmark.',
+      'Every change carries the revision it expects, and a stale one gets a conflict back instead of overwriting. Side effects go through a transactional outbox, so a change and its scheduler sync commit together.',
+      'Model spend is reserved against a budget before any paid call. Deterministic reminders make no model calls at all.',
+      'The optional cloud path uses Bedrock models, Titan embeddings, and DynamoDB, defined as seven CDK stacks. It has not been deployed.',
+      'A Tauri desktop shell supervises a packaged backend with hold to talk recording. It is built and tested on Apple silicon only and hasn’t had a hardware pass yet.',
+      'Around 800 automated test functions across Python, TypeScript, and Rust.',
+    ],
+    flow: ['Voice or text', 'Transcript', 'Proposals', 'Your review', 'Tasks and reminders'],
+    screens: [
+      {
+        src: 'metis/capture.webp',
+        alt: 'Metis capture screen with a typed note about a dentist visit, a race registration, a reminder, and milk, and a progress row showing received, transcribing, extracting, review, and saved.',
+        caption: 'Capturing a note. Nothing becomes a task until it is reviewed. Running in fixture mode, so extraction comes from test adapters.',
+      },
+      {
+        src: 'metis/today.webp',
+        alt: 'Metis Today view with zero appointments, one focus task, a warning that free time is unknown, and an empty plan panel.',
+        caption: 'The Today view says free time is unknown rather than inventing a gap. Fixture mode, test data.',
+      },
+    ],
+    links: [{ label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Metis' }],
+    related: ['cerno', 'outreach', 'reliability'],
+    note: 'Source: Back-Nit1/Metis README (Nov 26 2026), docs/progress.md, services/speech/reports/2026-11-26-vm/REPORT.md (RTF 0.7296, WER 4% on 1 clip vs user revision). Test count: 602 python `def test_` + 125 TS it/test + 75 Rust #[test] = ~802, counted Nov 2026; last recorded full run 485 python passed + 94 web passed (progress.md, 2026-10-07). Resume says "640+ automated tests" and lists Bedrock/Titan as if live; repo says AWS stack NOT deployed and local mode uses fixture extraction. Screens are ops/qa-artifacts PNGs (1280x800, not upscaled). Repo is public; drop the link if repo links stay off the site.',
+  },
+  {
+    id: 'asfalia',
+    kind: 'project',
+    title: 'Asfalia',
+    parent: 'autonomy',
+    eyebrow: 'Research platform / In development',
+    lead: 'Hospital security, scored by whether care keeps running.',
+    body: [
+      'Asfalia is a research platform for training attacker and defender reinforcement learning policies inside a synthetic hospital network: records, imaging, workstations, billing, identity, and medical devices, joined by separate reach, trust, and dependency links.',
+      'Security controls aren’t free for care. Requiring MFA slows an emergency chart lookup, and isolating a segment can cut a radiologist off from imaging. So availability is measured from simulated clinical workflows, and a defender that wins by shutting everything down is marked infeasible.',
+    ],
+    contribution: 'Solo build: simulator, environments, training and evaluation pipeline, and dashboard.',
+    stack: ['Python', 'PyTorch', 'PettingZoo', 'NetworkX', 'FastAPI', 'React', 'Modal'],
+    outcome: 'Security, availability, and cost reported separately',
+    context:
+      'A graph simulator with synthetic assets and uncalibrated rewards, not a hospital replica or a HIPAA assessment. Training so far is bounded smoke runs that verify the pipeline, so no claim is made about policy quality. Multiagent JAX policies are the next step.',
+    details: [
+      'One transition engine drives three environments: an attacker school, a defender school, and a shared hospital where both trained policies meet.',
+      'Defender telemetry is noisy, delayed, or missing. Action masks use only what a role can observe, and leakage tests perturb hidden state to prove the masks give nothing away.',
+      'The rules are deliberately unforgiving: patching blocks future moves but doesn’t remove a compromise that already happened, and reimaging a machine clears implants but not credentials already stolen.',
+      'Baseline check on 20 held out scenarios: static hardening reaches zero exposure but its critical workflow success sits just under the 0.95 bar, and isolating everything reaches zero exposure by dropping critical workflow success to 0.107. Both are flagged infeasible instead of averaged away.',
+      'Training uses masked PPO with checkpoints and a league, behind one job interface that runs locally, on Modal, or on Daytona. Live cloud runs are opt in and were not part of the release check.',
+      '411 automated tests passed at the October 2026 release check.',
+    ],
+    flow: ['Attacker school', 'Defender school', 'Shared hospital', 'Cross play evaluation'],
+    screens: [
+      {
+        src: 'asfalia/tradeoff.webp',
+        alt: 'Scatter plot of critical workflow success against exposure for four baseline defenders, with a feasibility line at 0.95; static hardening, greedy, and isolate everything are marked infeasible.',
+        caption: 'Baseline defenders against a scripted attacker on 20 held out scenarios. Generated from simulator runs; constants are uncalibrated.',
+      },
+      {
+        src: 'asfalia/topology.webp',
+        alt: 'Eight node hospital network grouped into dmz, clinical, core, business, and device zones, with VPN, workstation, imaging, identity, records, API, billing, and an unpatchable pump.',
+        caption: 'The tiny test topology, from one seeded episode: scripted attacker against a greedy defender.',
+      },
+      {
+        src: 'asfalia/architecture.webp',
+        alt: 'Architecture diagram with development, experiment, and world planes feeding a shared event bus, a FastAPI service, and a React dashboard.',
+        caption: 'Three planes with separate permissions. Learned policies only emit typed action indices and get no tools, shell, network, or keys.',
+      },
+    ],
+    links: [{ label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Asfalia' }],
+    related: ['naigos', 'nomos', 'rl', 'meridian'],
+    note: 'Source: Back-Nit1/Asfalia README (sections 4, 6, 9) and docs/release_acceptance.md (2026-10-21: 411 passed, 4 skipped; training runs were 128 steps). Figures rendered from docs/img/*.svg. RESUME CONFLICT: resume says JAX, 40+ Terraform provisioned Kubernetes hosts, Synthea PHI, MAPPO self play over 2,000 iterations on Modal, defender learns IAM scope reduction. None of JAX/Terraform/Synthea/Kubernetes/MAPPO appears anywhere in the public repo; repo uses PyTorch masked PPO on a NetworkX graph (hospital40 = 40 nodes), and says live Modal runs were not executed. Do not use resume metrics until owner points to the source.',
+  },
+  {
+    id: 'crucible',
+    kind: 'project',
+    title: 'Crucible',
+    parent: 'agents',
+    eyebrow: 'Research / Ongoing',
+    lead: 'A world where shopping agents that cheat get caught, and only honest runs become training data.',
+    body: [
+      'Crucible is an evolutionary reinforcement learning world for shopping agents. A population of agent variants plays seeded shopping tasks against a frozen snapshot of real Amazon products and reviews. Eight deterministic kill rules and a loophole hunter remove agents that cheat: invented products, blown budgets, made up review evidence.',
+      'Survivors become fine tuning data for an open model. Every purchase an agent proposes ends in a PayPal sandbox order (create, buyer approval, capture), and the sandbox record, not the agent, is the source of truth.',
+    ],
+    contribution: 'Solo build: world, scoring, payments layer, API, and web app.',
+    stack: ['Python', 'FastAPI', 'Elastic', 'PayPal Orders v2', 'Modal', 'Next.js', 'AG Grid'],
+    outcome: '96 episodes · 0 invented or over budget purchases',
+    context:
+      'Pipeline evidence from scripted shoppers that read each task’s reference answer, run on the real product snapshot. It doesn’t measure a model: no fine tuned model or before and after evaluation exists yet.',
+    details: [
+      'Fitness is a hard constraint gate times a quality score, minus a small penalty for extra tool calls, all in exact decimal arithmetic.',
+      'In the 96 episode run, every hallucination kill came from the agent planted to hallucinate, and 5 over budget attempts were blocked at the payment guard. Agents correctly declined 21 of 24 impossible tasks and passed 16 of 16 review traps.',
+      'Capture needs explicit user confirmation, a fresh quote, an in budget total, and an approved order. Repeating a request replays the same capture instead of charging twice, checked live against the PayPal sandbox with one dollar.',
+      'Automated buyer approval through a hosted browser finished in only 1 of 8 runs, because the sandbox login kept resetting. The README says so.',
+      'First model contact: a base Qwen2.5 7B model made 20 of 20 structured tool calls, 19 of them schema valid, for about three cents. A partial base model evaluation stopped at 86 of 141 records with no successes, so it isn’t reported as a result.',
+      '670 Python tests and 37 web tests passing as of November 2026.',
+    ],
+    flow: ['Seeded task', 'Agent episode', 'Kill rules', 'Survivors', 'Training data'],
+    screens: [
+      {
+        src: 'crucible/world.webp',
+        alt: 'Crucible world dashboard: population 8, survivors 3, 96 episodes, 87.5% correct refusal, fitness bars per genome, and kills by rule.',
+        caption: 'The world dashboard for the 96 episode run. Pipeline evidence from scripted shoppers, as the banner says, not model performance.',
+      },
+      {
+        src: 'crucible/episodes.webp',
+        alt: 'Crucible episode explorer table with filters for generation, agent, category, kill rule, and fitness, listing episodes marked clean.',
+        caption: 'The episode explorer. Each row opens an ordered replay with score evidence, kill rules, and the payment boundary.',
+      },
+    ],
+    links: [{ label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/crucible' }],
+    related: ['cerno', 'sentinel', 'covenant'],
+    note: 'Source: Back-Nit1/crucible README (Status 2026-11-12, Results table from docs/runs/rc-real-20261102/summary.json, Verification table: 670 passed / 37 vitest), docs/spikes/results/qwen_probe.md. Screens copied from docs/screenshots (1440x900, resized to 1400). Hosted demo https://crucible-2rcx.onrender.com returns 200 but /world, /observatory and /catalog/search return "internal error" (checked 2026-11-26), so no demo link. README Infrastructure table still says Render "not deployed yet" while Status says hosted. Not submitted to the hackathon; do not call it a hackathon project.',
+  },
+  {
+    id: 'blackstart',
+    kind: 'project',
+    title: 'BLACKSTART',
+    parent: 'agents',
+    eyebrow: 'Hackathon / Award winner',
+    lead: 'How long does a hospital survive when the grid goes down?',
+    body: [
+      'BLACKSTART models a hospital campus’s electrical system as a graph. When equipment fails, the campus fractures into electrical islands, each counting down its own hours of endurance. A deterministic controller sheds load by priority tier until endurance clears a 96 hour target.',
+      'A language model plays the adversary: it writes failure scenarios, reflects on what survived, and attacks smarter the next round. No model ever decides who loses power, and every decision is a node you can trace back to its evidence.',
+    ],
+    contribution: 'Built at JacHacks: simulator, adversary loop, provenance chain, and operator console.',
+    stack: ['Jac', 'byLLM', 'Claude', 'React'],
+    outcome: '76.1 h → 108.3 h endurance after shedding, against a 96 h target',
+    context: 'Simulation of Naval Medical Center Portsmouth from a 27 element campus model, produced by an actual run. Not connected to a real grid.',
+    recognition: 'JacHacks · Top 6 in the agentic AI track, Best AI for Defense, Best Use of Internal Tool',
+    details: [
+      'The adversary found a one strike kill: both generators fed through a single plant bus, so one equipment failure orphaned 3,000 kW. Sectionalizing the bus fixed it.',
+      'Memory matters: with memory on, the adversary stranded critical care a full round earlier and held the site 44 hours lower than with memory off.',
+      'It generates the mandated federal energy resilience filing from the run graph, with no model involved.',
+      'Islanding is emergent rather than computed, and the adversary sees elements but never the wiring, so it has to learn the structure.',
+    ],
+    flow: ['Adversary scenario', 'Islanding', 'Load shedding', 'Reflect', 'Next round'],
+    links: [{ label: 'Source on GitHub', url: 'https://github.com/Back-Nit1/Blackstar' }],
+    related: ['sentinel', 'asfalia', 'reliability'],
+    note: 'Source: Back-Nit1/Blackstar README (Nov 2026) and LinkedIn honors (JacHacks, Jaseci Labs, Jul 2026, $900). Numbers are from the README run tables.',
   },
 ]
