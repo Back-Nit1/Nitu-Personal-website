@@ -79,7 +79,7 @@ interface Frame {
 /** Where to look for a route: the whole brain at home, otherwise the branch or the neuron and its neighbours. */
 function frameFor(view: View, active: string, rect: Rect, h: number, whole: boolean, yawNow: number): Frame {
   const px = Math.max(160, Math.min(rect.w, rect.h))
-  const homeDist = ((rect.w < 600 ? 1.02 : 1.15) * h) / (2 * TAN * px * 0.5)
+  const homeDist = ((rect.w < 600 ? 0.8 : 1.15) * h) / (2 * TAN * px * 0.5)
   if (active === 'root' || whole) return { yaw: yawNow, pitch: 0.32, look: 0, dist: homeDist }
   const pts = view.focus.map((id) => pos3[id])
   const c: V3 = [0, 1, 2].map((k) => pts.reduce((s, p) => s + p[k], 0) / pts.length) as V3
