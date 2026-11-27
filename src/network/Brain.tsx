@@ -8,20 +8,20 @@ import {
   Group,
   Line,
   LineBasicMaterial,
-  LineDashedMaterial,
   LineSegments,
   PerspectiveCamera,
   Points,
   PointsMaterial,
   Raycaster,
   Scene,
+  ShaderMaterial,
   Sprite,
   SpriteMaterial,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three'
-import { nodes, childrenOf, crossEdges, get, leafCount, routeOf, sectionOf } from '../content/index.ts'
+import { nodes, childrenOf, get, leafCount, routeOf, sectionOf } from '../content/index.ts'
 import { viewOf, type Rect, type View } from './layout.ts'
 import { arc, cloud, pos3, type V3 } from './brain.ts'
 
@@ -63,6 +63,40 @@ function glowTexture() {
   g.fillRect(0, 0, 64, 64)
   return new CanvasTexture(c)
 }
+
+/** A ring for the ripple when a signal lands. */
+function ringTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')!
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32)
+  r.addColorStop(0.74, 'rgba(255,255,255,0)')
+  r.addColorStop(0.86, 'rgba(255,255,255,1)')
+  r.addColorStop(0.98, 'rgba(255,255,255,0)')
+  g.fillStyle = r
+  g.fillRect(0, 0, 64, 64)
+  return new CanvasTexture(c)
+}
+
+/**
+ * An axon that can carry a signal: `t` runs 0 to 1 from parent to child, and a pulse is a bright
+ * head at `head` with a tail that fades behind it over `tail`.
+ */
+const axonShader = {
+  vertexShader: `attribute float t; varying float vT;
+void main() { vT = t; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform vec3 color; uniform float base; uniform float head; uniform float tail; uniform float gain; varying float vT;
+void main() {
+  float d = head - vT;
+  float p = d >= 0.0 && d <= tail ? pow(1.0 - d / tail, 2.0) : 0.0;
+  gl_FragColor = vec4(mix(color, vec3(1.0), p * 0.6), base + p * gain);
+  #include <colorspace_fragment>
+}`,
+}
+
+/** Signals travel at one speed, in brain units per second; the tail is a fixed length behind the head. */
+const SPEED = 0.9
+const TAIL = 0.16
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -174,26 +208,55 @@ export default memo(function Brain({ active, compact, w, h, rect, paused }: Prop
       neurons.set(n.id, { sprite, mat, base })
     }
 
-    const axons = treeEdges.map(([a, b], i) => {
+    const axons = treeEdges.map(([a, b]) => {
       const pts = arc(pos3[a], pos3[b])
       const geo = new BufferGeometry().setFromPoints(pts.map((p) => new Vector3(...p)))
-      const mat = new LineBasicMaterial({ color: accent(sectionOf(b)), transparent: true, opacity: 0.3, depthWrite: false, blending: AdditiveBlending })
+      geo.setAttribute('t', new Float32BufferAttribute(pts.map((_, i) => i / (pts.length - 1)), 1))
+      const length = pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1], p[2] - pts[i][2]), 0)
+      const mat = new ShaderMaterial({
+        ...axonShader,
+        uniforms: { color: { value: accent(sectionOf(b)) }, base: { value: 0.14 }, head: { value: -1 }, tail: { value: Math.min(0.6, TAIL / length) }, gain: { value: 0 } },
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      })
       brain.add(new Line(geo, mat))
-      const smat = new SpriteMaterial({ map: glow, color: accent(sectionOf(b)), transparent: true, depthWrite: false, blending: AdditiveBlending })
-      const signal = new Sprite(smat)
-      signal.scale.setScalar(0.06)
-      brain.add(signal)
-      return { a, b, pts, mat, signal, smat, phase: (i * 0.618) % 1, speed: 0.12 + ((i * 37) % 10) / 100 }
+      // The head of the signal: a small bright point at the front of the tail.
+      const smat = new SpriteMaterial({ map: glow, color: accent(sectionOf(b)).lerp(new Color('#fff'), 0.5), transparent: true, depthWrite: false, blending: AdditiveBlending })
+      const head = new Sprite(smat)
+      head.visible = false
+      brain.add(head)
+      return { a, b, pts, mat, u: mat.uniforms, head, smat, dur: Math.max(0.35, length / SPEED) }
     })
+    const into = new Map(axons.map((x, i) => [x.b, i]))
+    const out = new Map<string, number[]>()
+    axons.forEach((x, i) => out.set(x.a, [...(out.get(x.a) ?? []), i]))
 
-    const crosses = crossEdges.map(([a, b]) => {
-      const geo = new BufferGeometry().setFromPoints(arc(pos3[a], pos3[b], 0.45, 40).map((p) => new Vector3(...p)))
-      const mat = new LineDashedMaterial({ color: 0xffffff, dashSize: 0.025, gapSize: 0.02, transparent: true, opacity: 0, depthWrite: false })
-      const line = new Line(geo, mat)
-      line.computeLineDistances()
-      brain.add(line)
-      return { a, b, mat }
+    // Ripples: a ring spreads from a neuron when a signal lands on it.
+    const ring = ringTexture()
+    const ripples = Array.from({ length: 12 }, () => {
+      const mat = new SpriteMaterial({ map: ring, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0 })
+      const sprite = new Sprite(mat)
+      sprite.visible = false
+      brain.add(sprite)
+      return { sprite, mat, t0: -1e9, base: 0 }
     })
+    /** How brightly each neuron is still lit from the last signal that reached it, 1 down to 0. */
+    const flash = new Map<string, number>()
+
+    // Signals in flight. Each axon carries at most one at a time.
+    const pulses: { x: number; t0: number; gain: number; landed: boolean }[] = []
+    const busy = new Set<number>()
+    const send = (x: number | undefined, at: number, gain: number) => {
+      if (x === undefined || busy.has(x)) return
+      busy.add(x)
+      pulses.push({ x, t0: at, gain, landed: false })
+    }
+    const sections = childrenOf('root').map((n) => n.id)
+    let turnIdx = 0
+    let nextWave = 0
+    let lastHot: string | null = null
+    let lastActive = ''
 
     const ray = new Raycaster()
     const sprites = [...neurons.values()].map((n) => n.sprite)
@@ -269,38 +332,98 @@ export default memo(function Brain({ active, compact, w, h, rect, paused }: Prop
       // States: the open branch glows, the rest of the brain rests.
       const V = L.view
       const open = L.active !== 'root'
-      const pulse = 1 + Math.sin(now / 420) * 0.12
+      const calm = home // the whole brain is in view: a slow cascade; otherwise only the open branch fires
+
+      // Signals. At home a wave leaves the centre for one branch at a time and thins out as it spreads;
+      // with a neuron open, its branch fires on a steady beat and the rest of the brain is quiet.
+      if (L.active !== lastActive) {
+        lastActive = L.active
+        nextWave = now + 900
+      }
+      if (still) {
+        pulses.length = 0
+        busy.clear()
+        for (const x of axons) x.head.visible = false
+      } else {
+        if (now >= nextWave) {
+          const sec = calm ? sections[turnIdx++ % sections.length] : sectionOf(L.active)
+          if (sec) send(into.get(sec), now, calm ? 0.55 : 0.85)
+          nextWave = now + (calm ? 2600 + Math.random() * 1400 : 2400)
+        }
+        if (L.hot !== lastHot && L.hot && L.hot !== 'root') send(into.get(L.hot), now, 0.85)
+      }
+      lastHot = L.hot
+      for (const x of axons) x.u.gain.value = 0
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const P = pulses[i]
+        const x = axons[P.x]
+        const head = (now - P.t0) / 1000 / x.dur
+        if (head < 0) continue
+        if (head - x.u.tail.value >= 1) {
+          pulses.splice(i, 1)
+          busy.delete(P.x)
+          x.head.visible = false
+          continue
+        }
+        x.u.head.value = head
+        x.u.gain.value = P.gain
+        x.head.visible = head <= 1
+        if (head <= 1) {
+          const k = head * (x.pts.length - 1)
+          const j = Math.min(x.pts.length - 2, Math.floor(k))
+          const f = k - j
+          const [u, v] = [x.pts[j], x.pts[j + 1]]
+          x.head.position.set(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, u[2] + (v[2] - u[2]) * f)
+          x.head.scale.setScalar(calm ? 0.04 : 0.05)
+          x.smat.opacity = Math.min(1, head * 8) * P.gain
+        }
+        if (head >= 1 && !P.landed) {
+          P.landed = true
+          flash.set(x.b, 1)
+          const r = ripples.find((r) => !r.sprite.visible)
+          if (r && neurons.get(x.b)!.mat.opacity > 0.3) {
+            r.t0 = now
+            r.base = Math.min(0.08, neurons.get(x.b)!.base)
+            r.sprite.position.copy(neurons.get(x.b)!.sprite.position)
+            r.mat.color.copy(neurons.get(x.b)!.mat.color)
+            r.sprite.visible = true
+          }
+          // Onward: at home one or two children, picked at random; in an open branch, every child in it.
+          const kids = (out.get(x.b) ?? []).filter((k) => calm || V.branch.has(axons[k].b))
+          const next = calm ? kids.sort(() => Math.random() - 0.5).slice(0, get(x.b).kind === 'section' ? 2 : 1) : kids
+          next.forEach((k, n) => send(k, now + 60 + n * (calm ? 220 : 110), P.gain))
+        }
+      }
+      for (const r of ripples) {
+        if (!r.sprite.visible) continue
+        const k = (now - r.t0) / 900
+        if (k >= 1) {
+          r.sprite.visible = false
+          continue
+        }
+        r.sprite.scale.setScalar(r.base * (0.7 + 1.3 * (1 - (1 - k) ** 3)))
+        r.mat.opacity = 0.4 * (1 - k) ** 2
+      }
+
       for (const [id, n] of neurons) {
         const lit = id === L.active || id === L.hot
-        const o = lit ? 1 : V.branch.has(id) || V.related.has(id) ? 0.95 : V.dim.has(id) ? 0.35 : open ? 0.16 : V.awake.has(id) ? 0.9 : 0.45
-        n.mat.opacity = o
-        n.sprite.scale.setScalar(n.base * (id === L.active && open ? 1.6 * pulse : id === L.hot ? 1.5 : 1))
+        const o = lit ? 1 : V.branch.has(id) ? 0.95 : V.dim.has(id) ? 0.35 : open ? 0.16 : V.awake.has(id) ? 0.9 : 0.45
+        const fl = flash.get(id) ?? 0
+        if (fl) flash.set(id, fl < 0.01 ? 0 : fl * Math.exp(-dt * 4))
+        n.mat.opacity = Math.min(1, o + fl * 0.5)
+        n.sprite.scale.setScalar(n.base * (id === L.active && open ? 1.6 : id === L.hot ? 1.5 : 1) * (1 + fl * 0.45))
       }
       for (const x of axons) {
         const on = V.branch.has(x.a) && V.branch.has(x.b)
         const near = L.hot !== null && (x.a === L.hot || x.b === L.hot)
-        x.mat.opacity = near ? 0.9 : on ? (open ? 0.75 : 0.45) : open ? 0.05 : 0.14
-        const firing = !still && (on || near)
-        x.signal.visible = firing
-        if (firing) {
-          const u = (now / 1000) * x.speed + x.phase
-          const q = x.pts[Math.floor((u % 1) * (x.pts.length - 1))]
-          x.signal.position.set(q[0], q[1], q[2])
-          x.smat.opacity = Math.sin((u % 1) * Math.PI)
-        }
+        x.u.base.value = near ? 0.9 : on ? (open ? 0.6 : 0.4) : open ? 0.05 : 0.12
       }
-      for (const c of crosses) {
-        const lit = (c.a === L.active || c.b === L.active) && V.related.size > 0
-        const warm = L.hot !== null && L.hot !== L.active && (c.a === L.hot || c.b === L.hot)
-        c.mat.opacity = warm ? 0.7 : lit ? 0.45 : 0
-      }
-
-      // Hover anything that glows, not only the labelled neurons.
-      if (pointer.current && !drag.current?.moved) {
+      // Hover anything that glows, not only the labelled neurons; a label under the pointer wins.
+      if (pointer.current && !drag.current?.moved && !hoverLabel) {
         ray.setFromCamera(pointer.current, camera)
         const hit = ray.intersectObjects(sprites, false).find((i) => (i.object as Sprite).material.opacity > 0.3)
         const id = (hit?.object.userData.id as string | undefined) ?? null
-        if (id !== L.hot && (id || !hoverLabel)) setHot(id)
+        if (id !== L.hot) setHot(id)
       }
 
       renderer.render(scene, camera)
@@ -342,6 +465,7 @@ export default memo(function Brain({ active, compact, w, h, rect, paused }: Prop
         m.material?.dispose()
       })
       glow.dispose()
+      ring.dispose()
       renderer.dispose()
       renderer.domElement.remove()
     }
@@ -453,7 +577,6 @@ export default memo(function Brain({ active, compact, w, h, rect, paused }: Prop
       >
         <span className="lg-branch">Branch</span>
         <span className="lg-node">Project or role</span>
-        <span className="lg-cross">Related work</span>
         {active !== 'root' && <span className="lg-keys">← → hop between neighbours</span>}
       </div>
 

@@ -14,11 +14,13 @@ const sections = [
 export function Header() {
   return (
     <header className="head">
+      {/* The page is named for screen readers and search; on screen the brain is the title. */}
+      <h1 className="sr-only">Nityanth Maramreddy, AI engineer</h1>
       <nav className="head-nav" aria-label="Sections">
         {sections.map(([id, label]) => (
           <a key={id} href={routeOf(id)}>{label}</a>
         ))}
-        {resume && <a className="btn solid small" href={resume.url} target="_blank" rel="noreferrer">Résumé</a>}
+        {resume && <a className="btn" href={resume.url} target="_blank" rel="noreferrer">Résumé</a>}
       </nav>
     </header>
   )

@@ -41,7 +41,6 @@ export function Guide({ open, onToggle }: { open: boolean; onToggle: (open: bool
           {contactLinks.map((l) => (
             <a
               key={l.label}
-              className={l.label === 'Résumé' ? 'btn solid small' : 'btn small'}
               href={l.url}
               {...(l.url.startsWith('mailto') ? {} : { target: '_blank', rel: 'noreferrer' })}
             >

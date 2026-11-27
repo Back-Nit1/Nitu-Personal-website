@@ -6,7 +6,10 @@
   /* Surfaces step up in tone instead of being outlined. */
   --surface: #0c0c0c;
   --surface-2: #161616;
+  --surface-3: #222;
   --ink: #f2f2f2;
+  /* Secondary running text, then notes and meta. */
+  --soft: #cfcfcf;
   --muted: #a3a3a3;
   --line: rgb(255 255 255 / 0.14);
   --line-strong: rgb(255 255 255 / 0.4);
@@ -30,8 +33,9 @@
 
   --gutter: clamp(20px, 5vw, 72px);
 
-  /* Five sizes do the visible work. */
+  /* Six sizes do the visible work: meta, interface, body, lead, title, display. */
   --t-small: 13.5px;
+  --t-ui: 15px;
   --t-body: 17px;
   --t-lead: clamp(19px, 1.1vw + 13px, 23px);
   --t-head: clamp(32px, 2.6vw + 14px, 52px);

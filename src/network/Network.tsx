@@ -8,7 +8,7 @@ import {
   type FocusEvent,
   type PointerEvent as RPointerEvent,
 } from 'react'
-import { nodes, childrenOf, crossEdges, get, leafCount, routeOf, sectionOf } from '../content/index.ts'
+import { nodes, childrenOf, get, leafCount, routeOf, sectionOf } from '../content/index.ts'
 import { buildLayout, fit, viewOf, type Pt, type Rect } from './layout.ts'
 
 interface Props {
@@ -79,7 +79,6 @@ interface NodeProps {
   side: string
   state: string
   dim: boolean
-  related: boolean
   inert: boolean
   current: boolean
   x: number
@@ -105,7 +104,6 @@ const NodeLink = memo(function NodeLink(p: NodeProps) {
       data-side={p.side}
       data-state={p.state}
       data-dim={p.dim || undefined}
-      data-related={p.related || undefined}
       // Dormant points are decoration until their branch opens.
       inert={p.inert}
       aria-current={p.current ? 'page' : undefined}
@@ -155,7 +153,6 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
     return {
       tree,
       treeAll: tree.join(''),
-      cross: crossEdges.map(([a, b]) => line(layout.pos[a], layout.pos[b])),
       relay: layout.relayEdges.map(([a, b]) => line(a, b)).join(''),
       // Three depths of point: smaller and dimmer ones sit "behind".
       dots: [0, 1, 2].map((m) => layout.relays.filter((_, i) => i % 3 === m).map((p) => `M${p.x} ${p.y}h0`).join('')),
@@ -171,26 +168,6 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
   // The opened path, as one line from the hub to the open neuron: a beam runs along it once per arrival.
   const beam = view.path.length > 1 ? view.path.map((id, i) => `${i ? 'L' : 'M'}${layout.pos[id].x} ${layout.pos[id].y}`).join('') : ''
   const branchOf = sectionOf(active)
-
-  // First visit: one coach mark explains how to read the network, until it is dismissed or used.
-  const [coach, setCoach] = useState(() => {
-    try {
-      return !localStorage.getItem('atlas-coached')
-    } catch {
-      return true
-    }
-  })
-  const dismiss = () => {
-    setCoach(false)
-    try {
-      localStorage.setItem('atlas-coached', '1')
-    } catch {
-      /* private mode: it simply shows again next visit */
-    }
-  }
-  useEffect(() => {
-    if (active !== 'root' && coach) dismiss()
-  }, [active, coach])
 
   // A new destination starts from its own framing again.
   useEffect(() => setUser(HOME), [active, compact])
@@ -297,18 +274,12 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
 
   const panelEdge = rect.x + rect.w
   const screen = (id: string) => ({ x: layout.pos[id].x * cam.z + cam.x, y: layout.pos[id].y * cam.z + cam.y })
-  const visible = (id: string) => {
-    const p = screen(id)
-    return p.x > 0 && p.y > 0 && p.x < panelEdge && p.y < h
-  }
 
   // Hover or keyboard focus on an awake neuron explains it: title, status, and its one line.
   const tipNode = hot && hot !== 'root' && view.awake.has(hot) ? get(hot) : null
   const tipAt = tipNode && screen(tipNode.id)
   // The card opens toward whichever side has room for it (it is 290px wide).
   const tipLeft = tipAt && tipAt.x + 330 > panelEdge
-  // Wide screens only: on a phone the introduction sits right under the network and says enough.
-  const showCoach = coach && active === 'root' && !compact
 
   return (
     <nav
@@ -335,20 +306,6 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
               <path className="relay-dot" d={d} />
             </g>
           ))}
-          {crossEdges.map(([a, b], i) => {
-            // Related work is drawn for one open project at a time, or for the neuron under the pointer.
-            const lit = (a === active || b === active) && (view.related.has(a) || view.related.has(b)) && visible(a) && visible(b)
-            const warm = hot !== null && hot !== active && (hot === a || hot === b)
-            if (!lit && !warm) return null
-            return (
-              <path
-                key={a + b}
-                d={geometry.cross[i]}
-                className={`cross${warm ? ' hot' : ' lit'}`}
-                data-section={sectionOf(warm ? hot! : active)}
-              />
-            )
-          })}
           {treeEdges.map(([a, b], i) => {
             // Only the open branch's own connections light up; the rest of the tree rests.
             const on = view.branch.has(a) && view.branch.has(b)
@@ -400,7 +357,6 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
             side={layout.side[n.id]}
             state={state}
             dim={view.dim.has(n.id)}
-            related={awake && view.related.has(n.id)}
             inert={!awake || offstage}
             current={n.id === active}
             x={x}
@@ -425,16 +381,6 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
         </div>
       )}
 
-      {showCoach && (
-        <div className="coach" style={{ left: rect.x + rect.w / 2, top: rect.y + 16 }} onPointerDown={(e) => e.stopPropagation()}>
-          <p>
-            <strong>This network is the whole portfolio.</strong> The six large rings are branches; the small ones are projects and roles.
-            Open a branch to see what is inside it.
-          </p>
-          <button type="button" onClick={dismiss}>Got it</button>
-        </div>
-      )}
-
       <div
         className="legend"
         data-top={active !== 'root' || undefined}
@@ -443,7 +389,6 @@ export const Network = memo(function Network({ active, compact, portrait, w, h, 
       >
         <span className="lg-branch">Branch</span>
         <span className="lg-node">Project or role</span>
-        <span className="lg-cross">Related work</span>
       </div>
 
       {active !== 'root' && (

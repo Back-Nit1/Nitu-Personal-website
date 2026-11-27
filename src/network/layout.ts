@@ -1,4 +1,4 @@
-import { nodes, get, childrenOf, pathTo, relatedOf } from '../content/index.ts'
+import { nodes, get, childrenOf, pathTo } from '../content/index.ts'
 
 export interface Pt {
   x: number
@@ -158,16 +158,13 @@ export interface View {
   branch: Set<string>
   /** Awake for orientation, but outside the branch: drawn faint. */
   dim: Set<string>
-  /** Cross-connected to an open leaf. */
-  related: Set<string>
   /** Nodes the camera frames. */
   focus: string[]
 }
 
 /**
  * Opening a branch stays calm: only that branch and its children light up.
- * The other branches stay as faint landmarks (wide screens only), and
- * cross-links belong to a single open project, never to a whole branch.
+ * The other branches stay as faint landmarks (wide screens only).
  * `featured`: show the fast-path satellites at the root, when there is room for them.
  */
 export function viewOf(active: string, compact: boolean, featured = !compact): View {
@@ -180,15 +177,14 @@ export function viewOf(active: string, compact: boolean, featured = !compact): V
     const awake = new Set(nodes.filter((n) => n.kind === 'root' || n.kind === 'section' || (featured && n.featured)).map((n) => n.id))
     // A featured project's connection runs through its (resting) group, so the whole way is lit.
     const branch = new Set([...awake].flatMap((id) => pathTo(id).map((n) => n.id)))
-    return { path, awake, branch, dim: new Set(), related: new Set(), focus: [...awake] }
+    return { path, awake, branch, dim: new Set(), focus: [...awake] }
   }
 
   const siblings = isLeaf ? childrenOf(node.parent!).map((n) => n.id) : []
   const branch = new Set([...path, ...kids, ...siblings])
-  const related = new Set(isLeaf && !compact ? relatedOf(active) : [])
   const landmarks = compact ? [] : nodes.filter((n) => n.kind === 'section').map((n) => n.id)
-  const awake = new Set([...branch, ...related, ...landmarks])
-  const dim = new Set([...awake].filter((id) => !branch.has(id) && !related.has(id)))
+  const awake = new Set([...branch, ...landmarks])
+  const dim = new Set([...awake].filter((id) => !branch.has(id)))
 
   const focus = compact
     ? // Frame the column being read; the path back leads off toward the parent.
@@ -199,7 +195,7 @@ export function viewOf(active: string, compact: boolean, featured = !compact): V
       : // A branch frames itself and its children; the way back leads off toward home.
         [active, ...kids]
 
-  return { path, awake, branch, dim, related, focus }
+  return { path, awake, branch, dim, focus }
 }
 
 // --- Camera ---
