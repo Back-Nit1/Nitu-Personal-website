@@ -1,45 +1,50 @@
-/* Refined deep-space obsidian palette for high-craft readability and 3D brain contrast. */
+/* Hi-Bit Retro Video Game Neural Atlas palette & pixel typography tokens. */
 :root {
   color-scheme: dark;
 
-  --bg: #04060b;
-  --surface: #0b0f17;
-  --surface-2: #131926;
-  --surface-3: #1c2436;
-  --ink: #f4f6fb;
-  --soft: #cbd3e2;
-  --muted: #919db3;
-  --line: rgb(255 255 255 / 0.11);
-  --line-strong: rgb(255 255 255 / 0.28);
-  --edge: #465066;
-  --edge-on: #a9b8d4;
-  --live: #6ee7a8;
+  --bg: #070812;
+  --surface: #0d1022;
+  --surface-2: #151a34;
+  --surface-3: #20284c;
+  --ink: #f4f6ff;
+  --soft: #cbd4ef;
+  --muted: #8b98c4;
+  --line: #28325c;
+  --line-strong: #4a5ca0;
+  --pixel-border: #3a4985;
+  --pixel-border-hi: #8fa4ff;
+  --pixel-shadow: #020308;
+  --edge: #445282;
+  --edge-on: #a9baff;
+  --live: #68f5a8;
 
-  /* Branch accents shared between the 3D brain lobes and reading views. */
-  --c-story: #f0b65a;
-  --c-experience: #b7a6ff;
-  --c-projects: #6fd0f2;
-  --c-research: #ff9a88;
-  --c-offduty: #9bd67f;
-  --c-connect: #71ddca;
+  /* Vivid arcade-phosphor branch accents shared between 3D brain lobes and HUD. */
+  --c-story: #ffbf59;
+  --c-experience: #c2a8ff;
+  --c-projects: #5ce1ff;
+  --c-research: #ff8e7a;
+  --c-offduty: #8ee86d;
+  --c-connect: #5ef2d5;
   --accent: #fff;
 
   --sans: 'Mona Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --wide: 120%;
-  --narrow: 90%;
+  --pixel: 'Pixelify Sans', 'Silkscreen', ui-monospace, 'SFMono-Regular', monospace;
+  --pixel-sm: 'Silkscreen', 'Pixelify Sans', ui-monospace, 'SFMono-Regular', monospace;
+  --wide: 110%;
+  --narrow: 95%;
 
   --gutter: clamp(16px, 3vw, 44px);
   --head-h: 60px;
 
   --t-small: 13px;
   --t-ui: 14.5px;
-  --t-body: 16.5px;
-  --t-lead: clamp(18px, 1vw + 13px, 22px);
-  --t-head: clamp(28px, 2.4vw + 14px, 46px);
+  --t-body: 16px;
+  --t-lead: clamp(18px, 1vw + 13px, 21px);
+  --t-head: clamp(30px, 2.4vw + 14px, 46px);
   --t-display: clamp(40px, 4.2vw + 8px, 76px);
 
-  --travel: 540ms;
-  --quick: 170ms;
+  --travel: 500ms;
+  --quick: 120ms;
   --ease: cubic-bezier(0.45, 0.05, 0.2, 1);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }

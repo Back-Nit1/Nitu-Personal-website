@@ -2165,3 +2165,437 @@ html[data-open] {
     max-width: 45vw;
   }
 }
+
+
+/* ==========================================================================
+   HI-BIT PIXEL VIDEO GAME THEME LAYER
+   Crisp nearest-neighbor 3D brain canvas, RPG HUD frames, pixel typography,
+   square markers, hard offset shadows, and tactile stepped arcade buttons.
+   ========================================================================== */
+
+.brain-canvas {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Subtle retro CRT scanlines & faint arcade vignette over the 3D brain viewport */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgb(0 0 0 / 0.16) 0px,
+      rgb(0 0 0 / 0.16) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(circle at 55% 50%, transparent 56%, rgb(2 3 10 / 0.55) 100%);
+}
+
+/* ---------- Pixel Typography ---------- */
+
+.head-name,
+.guide-title,
+.reading h2,
+.node .name,
+.tip strong,
+.highlight-name,
+.guide-map-link,
+.row-title,
+.related-title,
+.search-item-head strong,
+.rc-value {
+  font-family: var(--pixel);
+  font-stretch: normal;
+  letter-spacing: 0.015em;
+}
+
+.head-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.guide-title {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.reading h2 {
+  font-size: clamp(32px, 2.8vw + 14px, 50px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.08;
+}
+
+.node[data-kind='section'] .name {
+  font-family: var(--pixel);
+  font-size: 21px;
+  font-weight: 700;
+  font-stretch: normal;
+  letter-spacing: 0.02em;
+  text-shadow: 2px 2px 0 #020308;
+}
+
+.node .name {
+  font-size: 14.5px;
+  font-weight: 600;
+  text-shadow: 2px 2px 0 #020308;
+}
+
+.brain .label {
+  background: rgb(7 8 18 / 0.72);
+  padding: 2px 6px;
+}
+
+.head-role,
+.head-nav > a,
+.head-search,
+.btn,
+.guide-tab,
+.guide-body h2,
+.guide-copy,
+.guide-steps kbd,
+.brain-ctrl-btn,
+.panel-bar button,
+.panel-bar a,
+.reading h3,
+.rc-label,
+.contact-label,
+.copy-btn,
+.skill-pill,
+.mini-pill,
+.chip,
+.tip-go,
+.search-clear,
+.search-close,
+.inline-filter-clear,
+.legend {
+  font-family: var(--pixel-sm);
+  letter-spacing: 0.02em;
+}
+
+.head-role {
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+
+.head-nav > a {
+  font-size: 12px;
+  border-radius: 0;
+  border: 2px solid transparent;
+  padding: 5px 10px;
+}
+
+.head-nav > a:hover {
+  border-color: var(--pixel-border);
+  background: var(--surface-2);
+}
+
+.head-nav > a[data-current] {
+  border-color: var(--accent, var(--pixel-border-hi));
+  background: var(--surface-2);
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
+}
+
+/* ---------- Crisp Pixel HUD Chrome & Hard Offset Shadows ---------- */
+
+.head {
+  background: rgb(7 8 18 / 0.94);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 2px solid var(--pixel-border);
+  box-shadow: 0 4px 0 var(--pixel-shadow);
+}
+
+#reading {
+  border-left: 2px solid var(--pixel-border);
+}
+
+.panel {
+  background: var(--surface);
+}
+
+.panel-bar {
+  border-bottom: 2px solid var(--line);
+  background: var(--surface);
+}
+
+.panel-bar button,
+.panel-bar a {
+  font-size: 11.5px;
+}
+
+/* Tactile arcade buttons with hard 3px drop shadow */
+.btn,
+.head-search,
+.guide-tab,
+.brain-ctrl-btn,
+.copy-btn,
+.guide-copy,
+.actions a.live,
+.search-clear,
+.search-close,
+.inline-filter-clear {
+  border-radius: 0;
+  border: 2px solid var(--pixel-border);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background 100ms, border-color 100ms;
+}
+
+.btn,
+.actions a.live {
+  background: var(--ink);
+  color: #070812;
+  border-color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--pixel-border);
+}
+
+.btn:hover,
+.actions a.live:hover {
+  background: #5ce1ff;
+  border-color: #aef2ff;
+  color: #040610;
+}
+
+.btn:active,
+.head-search:active,
+.guide-tab:active,
+.brain-ctrl-btn:active,
+.copy-btn:active,
+.guide-copy:active,
+.actions a.live:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--pixel-shadow);
+}
+
+.head-search {
+  font-size: 11.5px;
+  background: var(--surface-2);
+}
+
+.head-search kbd {
+  border-radius: 0;
+  border: 1px solid var(--pixel-border);
+  background: var(--bg);
+  font-family: var(--pixel-sm);
+  font-size: 10px;
+}
+
+.brain-zoom-group {
+  border-radius: 0;
+  border: 2px solid var(--pixel-border);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+  background: var(--surface-2);
+  backdrop-filter: none;
+}
+
+.brain-zoom-group .brain-ctrl-btn {
+  border: 0;
+  box-shadow: none;
+}
+
+.brain-zoom-group .brain-ctrl-btn + .brain-ctrl-btn {
+  border-left: 2px solid var(--pixel-border);
+}
+
+.brain-ctrl-btn {
+  font-size: 11px;
+  background: var(--surface-2);
+  backdrop-filter: none;
+}
+
+/* RPG Dialog Box Frames */
+.guide-body,
+.recruiter-card,
+.contact-box,
+.tip,
+.search-modal {
+  border-radius: 0;
+  border: 2px solid var(--pixel-border);
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    inset 0 0 0 2px #090c1a,
+    5px 5px 0 var(--pixel-shadow);
+}
+
+.guide-body {
+  background: rgb(11 14 30 / 0.94);
+}
+
+.recruiter-card {
+  background: var(--surface-2);
+  border-left: 5px solid var(--accent);
+}
+
+.tip {
+  background: rgb(13 16 34 / 0.96);
+  border-color: var(--accent);
+}
+
+.guide-body h2,
+.reading h3 {
+  font-size: 11px;
+  color: var(--pixel-border-hi);
+}
+
+.highlight-pill,
+.related-card,
+.search-item {
+  border-radius: 0;
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
+  transition: transform 80ms steps(2), border-color 100ms, background 100ms;
+}
+
+.highlight-pill:hover,
+.related-card:hover,
+.search-item:hover,
+.search-item[data-active] {
+  border-color: var(--accent, var(--pixel-border-hi));
+  background: var(--surface-3);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+
+.guide-map-toggle {
+  border-radius: 0;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-family: var(--pixel-sm);
+  font-size: 12px;
+}
+
+.guide-map-toggle:hover {
+  border-color: var(--pixel-border-hi);
+  background: var(--surface-3);
+}
+
+.guide-steps kbd {
+  border-radius: 0;
+  border: 2px solid var(--pixel-border);
+  background: var(--surface-2);
+  font-size: 10px;
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
+}
+
+.skill-pill,
+.mini-pill,
+.chip {
+  border-radius: 0;
+  border: 2px solid var(--pixel-border);
+  background: var(--surface-2);
+  font-size: 10.5px;
+  padding: 4px 9px;
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
+}
+
+.mini-pill {
+  border-width: 1px;
+  font-size: 9.5px;
+  padding: 2px 6px;
+  box-shadow: none;
+}
+
+.skill-pill:hover,
+.chip:hover {
+  border-color: var(--accent, #5ce1ff);
+  background: var(--surface-3);
+}
+
+.chip[aria-pressed='true'] {
+  background: #5ce1ff;
+  border-color: #aef2ff;
+  color: #050712;
+}
+
+.inline-filter input {
+  border-radius: 0;
+  border: 2px solid var(--pixel-border);
+  background: var(--bg);
+  box-shadow: inset 2px 2px 0 var(--pixel-shadow);
+}
+
+.inline-filter input:focus {
+  outline: 0;
+  border-color: var(--accent, #5ce1ff);
+}
+
+.shot a {
+  border-radius: 0;
+  border: 2px solid var(--pixel-border);
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
+}
+
+.search-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgb(4 5 12 / 0.84);
+}
+
+.search-input-row {
+  border-bottom: 2px solid var(--pixel-border);
+}
+
+.search-chips {
+  border-bottom: 2px solid var(--line);
+}
+
+/* Crisp Pixel Square Markers instead of soft circles */
+.core,
+.status::before,
+.highlight-dot,
+.guide-map-dot,
+.search-dot,
+.row-title::before,
+.details-list li::before,
+.legend span::before {
+  border-radius: 0 !important;
+}
+
+.node[data-kind='root'] .core::before {
+  border-radius: 0;
+  border-width: 2px;
+}
+
+.node[data-state='active'] .core {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+.legend {
+  font-size: 10px;
+}
+
+.row-outcome,
+.outline-outcome,
+.tip-outcome,
+.search-outcome {
+  font-family: var(--pixel-sm);
+  font-size: 10.5px;
+}
+
+/* Keep mobile 390px pixel nav fitting cleanly on one row with zero clipping */
+@media (max-width: 719px) {
+  .head-name {
+    font-size: 15.5px;
+  }
+  .head-nav > a {
+    font-size: 9.5px;
+    padding: 5px 4px;
+    border-width: 1px;
+  }
+  .head .btn {
+    font-size: 10.5px;
+    padding: 0 10px;
+  }
+}

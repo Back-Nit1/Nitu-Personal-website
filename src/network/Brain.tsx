@@ -12,6 +12,7 @@ import {
   Group,
   Line,
   Mesh,
+  NearestFilter,
   NormalBlending,
   PerspectiveCamera,
   Points,
@@ -57,35 +58,59 @@ const subs = new Map(
   }),
 )
 
-/** Crisp multi-stop radial glow for neuron cores and moving action-potential heads. */
+/** Crisp 16x16 retro pixel-art energy orb for neuron cores and moving action-potential sparks. */
 function glowTexture() {
+  const s = 16
   const c = document.createElement('canvas')
-  c.width = c.height = 128
+  c.width = c.height = s
   const g = c.getContext('2d')!
-  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-  r.addColorStop(0, 'rgba(255,255,255,1)')
-  r.addColorStop(0.14, 'rgba(255,255,255,0.92)')
-  r.addColorStop(0.34, 'rgba(255,255,255,0.34)')
-  r.addColorStop(0.65, 'rgba(255,255,255,0.06)')
-  r.addColorStop(1, 'rgba(255,255,255,0)')
-  g.fillStyle = r
-  g.fillRect(0, 0, 128, 128)
-  return new CanvasTexture(c)
+  const mid = (s - 1) / 2
+  for (let y = 0; y < s; y++) {
+    for (let x = 0; x < s; x++) {
+      const dx = Math.abs(x - mid)
+      const dy = Math.abs(y - mid)
+      // Retro pixel diamond + circular falloff stepped into crisp alpha bands
+      const d = Math.hypot(dx, dy) * 0.72 + (dx + dy) * 0.28
+      const norm = d / (s * 0.5)
+      let a = 0
+      if (norm < 0.22) a = 1.0
+      else if (norm < 0.42) a = 0.78
+      else if (norm < 0.64) a = 0.34
+      else if (norm < 0.84) a = 0.12
+      if (a > 0) {
+        g.fillStyle = `rgba(255,255,255,${a})`
+        g.fillRect(x, y, 1, 1)
+      }
+    }
+  }
+  const tex = new CanvasTexture(c)
+  tex.magFilter = NearestFilter
+  tex.minFilter = NearestFilter
+  tex.generateMipmaps = false
+  return tex
 }
 
-/** Delicate synaptic shockwave ring for when an impulse arrives at a neuron. */
+/** Crisp 24x24 pixel-art expanding ring for synaptic arrival ripples. */
 function ringTexture() {
+  const s = 24
   const c = document.createElement('canvas')
-  c.width = c.height = 128
+  c.width = c.height = s
   const g = c.getContext('2d')!
-  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-  r.addColorStop(0.76, 'rgba(255,255,255,0)')
-  r.addColorStop(0.86, 'rgba(255,255,255,0.95)')
-  r.addColorStop(0.92, 'rgba(255,255,255,0.55)')
-  r.addColorStop(1.0, 'rgba(255,255,255,0)')
-  g.fillStyle = r
-  g.fillRect(0, 0, 128, 128)
-  return new CanvasTexture(c)
+  const mid = (s - 1) / 2
+  for (let y = 0; y < s; y++) {
+    for (let x = 0; x < s; x++) {
+      const r = Math.hypot(x - mid, y - mid)
+      if (r >= 9.2 && r <= 10.8) {
+        g.fillStyle = 'rgba(255,255,255,0.95)'
+        g.fillRect(x, y, 1, 1)
+      }
+    }
+  }
+  const tex = new CanvasTexture(c)
+  tex.magFilter = NearestFilter
+  tex.minFilter = NearestFilter
+  tex.generateMipmaps = false
+  return tex
 }
 
 // --- Custom Shaders ---
@@ -125,57 +150,79 @@ const cortexShader = {
     varying vec3 vLocalPos;
     varying float vGyrus;
 
+    // Classic 4x4 Bayer ordered dithering matrix for crisp retro hi-bit pixel shading
+    float bayer4(vec2 p) {
+      vec2 m = mod(floor(p), 4.0);
+      int idx = int(m.y) * 4 + int(m.x);
+      if (idx == 0) return 0.0 / 16.0;
+      if (idx == 1) return 8.0 / 16.0;
+      if (idx == 2) return 2.0 / 16.0;
+      if (idx == 3) return 10.0 / 16.0;
+      if (idx == 4) return 12.0 / 16.0;
+      if (idx == 5) return 4.0 / 16.0;
+      if (idx == 6) return 14.0 / 16.0;
+      if (idx == 7) return 6.0 / 16.0;
+      if (idx == 8) return 3.0 / 16.0;
+      if (idx == 9) return 11.0 / 16.0;
+      if (idx == 10) return 1.0 / 16.0;
+      if (idx == 11) return 9.0 / 16.0;
+      if (idx == 12) return 15.0 / 16.0;
+      if (idx == 13) return 7.0 / 16.0;
+      if (idx == 14) return 13.0 / 16.0;
+      return 5.0 / 16.0;
+    }
+
+    vec3 quantizeDither(vec3 c, float levels, float d) {
+      return floor(c * levels + d) / levels;
+    }
+
     void main() {
       vec3 N = normalize(vNormal);
       vec3 V = normalize(vViewDir);
       if (!gl_FrontFacing) N = -N;
 
+      float dither = bayer4(gl_FragCoord.xy);
       float ndotv = clamp(dot(N, V), 0.0, 1.0);
-      float fresnel = pow(1.0 - ndotv, 2.65);
-      float rimSharp = pow(1.0 - ndotv, 4.4);
+      float fresnel = pow(1.0 - ndotv, 2.5);
+      float rimSharp = pow(1.0 - ndotv, 4.2);
 
       if (uBackPass > 0.5) {
-        // Subtle volumetric interior shell for clean 3D depth separation
-        vec3 backCol = mix(vec3(0.02, 0.035, 0.07), vec3(0.06, 0.11, 0.21), fresnel);
-        float alpha = (0.14 + 0.18 * fresnel) * mix(0.65, 1.0, uCalm);
-        gl_FragColor = vec4(backCol, alpha);
+        vec3 backCol = mix(vec3(0.02, 0.035, 0.08), vec3(0.08, 0.14, 0.28), fresnel);
+        float alpha = (0.16 + 0.18 * fresnel) * mix(0.65, 1.0, uCalm);
+        if (alpha < dither * 0.28) discard;
+        gl_FragColor = vec4(quantizeDither(backCol, 6.0, dither), alpha);
         #include <colorspace_fragment>
         return;
       }
 
       // Studio three-point lighting in view space for crisp 3D cortical folds
-      vec3 L1 = normalize(vec3(0.55, 0.72, 0.65));   // cool key light
-      vec3 L2 = normalize(vec3(-0.7, 0.25, 0.45));   // subtle fill
-      vec3 L3 = normalize(vec3(0.1, -0.65, 0.55));   // soft under-bounce
+      vec3 L1 = normalize(vec3(0.55, 0.72, 0.65));
+      vec3 L2 = normalize(vec3(-0.7, 0.25, 0.45));
+      vec3 L3 = normalize(vec3(0.1, -0.65, 0.55));
 
       float diff1 = max(dot(N, L1), 0.0);
       float diff2 = max(dot(N, L2), 0.0);
       float diff3 = max(dot(N, L3), 0.0);
 
-      // Soft Blinn-Phong sheen on gyral crowns
       vec3 H1 = normalize(L1 + V);
-      float spec = pow(max(dot(N, H1), 0.0), 32.0) * smoothstep(0.38, 0.95, vGyrus);
+      float spec = pow(max(dot(N, H1), 0.0), 26.0) * smoothstep(0.36, 0.95, vGyrus);
 
-      // Soften the flat medial fissure wall so translucent hemispheres never show a bright center oval seam
+      // Soften inner medial wall so translucent hemispheres show a clean longitudinal cleft
       float medialSoft = mix(0.22, 1.0, smoothstep(0.05, 0.25, abs(vLocalPos.x)));
+      float sulcusAO = mix(0.1, 1.0, smoothstep(0.14, 0.86, vGyrus));
 
-      // Sulcus ambient occlusion: deep crevices stay dark obsidian, crowns catch cool light
-      float sulcusAO = mix(0.11, 1.0, smoothstep(0.14, 0.86, vGyrus));
-
-      vec3 sulcusColor = vec3(0.012, 0.024, 0.052);
-      vec3 gyrusColor  = vec3(0.10, 0.17, 0.30);
-      vec3 rimColor    = vec3(0.45, 0.72, 1.0);
-      vec3 crownHighlight = vec3(0.68, 0.86, 1.0);
+      // Slightly richer retro indie-game indigo/cyan palette
+      vec3 sulcusColor = vec3(0.015, 0.025, 0.068);
+      vec3 gyrusColor  = vec3(0.12, 0.20, 0.38);
+      vec3 rimColor    = vec3(0.42, 0.78, 1.0);
+      vec3 crownHighlight = vec3(0.72, 0.9, 1.0);
 
       vec3 col = mix(sulcusColor, gyrusColor, smoothstep(0.16, 0.88, vGyrus));
-      col *= (0.32 + 0.68 * diff1 + 0.24 * diff2 + 0.14 * diff3) * sulcusAO;
+      col *= (0.34 + 0.68 * diff1 + 0.25 * diff2 + 0.14 * diff3) * sulcusAO;
 
-      // Crisp cortical contour highlight along gyrus crests
-      float crest = smoothstep(0.58, 0.96, vGyrus);
-      col += crownHighlight * (spec * 0.38 + crest * diff1 * 0.15) * medialSoft;
-
-      // Crisp scientific holographic Fresnel rim (softened on inner medial wall)
-      col += rimColor * (fresnel * 0.44 + rimSharp * 0.38) * (0.42 + 0.58 * sulcusAO) * medialSoft;
+      float crest = smoothstep(0.56, 0.96, vGyrus);
+      col += crownHighlight * (spec * 0.42 + crest * diff1 * 0.18) * medialSoft;
+      col += rimColor * (fresnel * 0.52 + rimSharp * 0.42) * (0.42 + 0.58 * sulcusAO) * medialSoft;
 
       // Real-time cortical neural-activity illumination from nearby firing neurons/pulses
       vec3 neuralGlow = vec3(0.0);
@@ -183,17 +230,20 @@ const cortexShader = {
         float inten = uHotspots[i].w;
         if (inten > 0.005) {
           float d = distance(vLocalPos, uHotspots[i].xyz);
-          float falloff = exp(-d * d * 10.5) * inten;
-          neuralGlow += uHotColors[i] * falloff * (0.45 + 0.75 * vGyrus);
+          float falloff = exp(-d * d * 9.5) * inten;
+          neuralGlow += uHotColors[i] * falloff * (0.48 + 0.78 * vGyrus);
         }
       }
-      col += neuralGlow * 0.88;
+      col += neuralGlow * 0.95;
 
-      // Clean translucent balance: sculptural enough to read unmistakably as a 3D brain,
-      // yet transparent enough in the center for internal axons & firing waves to shine through.
-      float baseAlpha = mix(0.54, 0.30, ndotv) * mix(0.55, 1.0, medialSoft);
-      float ridgeAlpha = smoothstep(0.48, 0.94, vGyrus) * 0.18 * medialSoft;
-      float alpha = clamp((baseAlpha + ridgeAlpha + fresnel * 0.34 * medialSoft + length(neuralGlow) * 0.25) * mix(0.76, 1.0, uCalm), 0.08, 0.92);
+      // Ordered Bayer dithering + quantized retro color bands
+      col = quantizeDither(clamp(col, 0.0, 1.0), 7.0, dither);
+
+      float baseAlpha = mix(0.56, 0.32, ndotv) * mix(0.55, 1.0, medialSoft);
+      float ridgeAlpha = smoothstep(0.46, 0.94, vGyrus) * 0.2 * medialSoft;
+      float rawAlpha = clamp((baseAlpha + ridgeAlpha + fresnel * 0.38 * medialSoft + length(neuralGlow) * 0.28) * mix(0.78, 1.0, uCalm), 0.08, 0.94);
+      // Stepped pixel translucency via Bayer dithering
+      float alpha = floor(rawAlpha * 6.0 + dither) / 6.0;
 
       gl_FragColor = vec4(col, alpha);
       #include <colorspace_fragment>
@@ -202,7 +252,7 @@ const cortexShader = {
 }
 
 /**
- * Gyral crown micro-synapses: soft size-attenuated circular points with organic breathing shimmer.
+ * Gyral crown micro-synapses: crisp square 1px-2px pixel glints twinkling along cortical folds.
  */
 const synapsePointsShader = {
   vertexShader: `
@@ -214,22 +264,17 @@ const synapsePointsShader = {
     varying float vAlpha;
     void main() {
       vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-      float twinkle = 0.62 + 0.38 * sin(uTime * 1.15 + aPhase);
-      vAlpha = twinkle * mix(0.32, 0.68, uCalm);
-      float dist = max(0.5, -mvPos.z);
-      gl_PointSize = clamp((aSize * 20.0 * uPixelRatio) / dist, 1.0, 7.0);
+      float twinkle = 0.45 + 0.55 * step(0.15, sin(uTime * 1.4 + aPhase));
+      vAlpha = twinkle * mix(0.35, 0.78, uCalm);
+      gl_PointSize = aSize > 1.15 ? 2.0 : 1.0;
       gl_Position = projectionMatrix * mvPos;
     }
   `,
   fragmentShader: `
     varying float vAlpha;
     void main() {
-      vec2 uv = gl_PointCoord - 0.5;
-      float d = length(uv) * 2.0;
-      if (d > 1.0) discard;
-      float soft = exp(-d * d * 4.2);
-      vec3 col = mix(vec3(0.56, 0.76, 1.0), vec3(0.95, 0.98, 1.0), soft);
-      gl_FragColor = vec4(col, soft * vAlpha);
+      vec3 col = vec3(0.74, 0.9, 1.0);
+      gl_FragColor = vec4(col, vAlpha);
       #include <colorspace_fragment>
     }
   `,
@@ -458,8 +503,9 @@ export default memo(function Brain({ active, compact, w, h, rect, paused, occlud
   useEffect(() => {
     const el = host.current
     if (!el) return
-    const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
-    const pr = Math.min(2, devicePixelRatio)
+    const PIXEL_SCALE = 3
+    const renderer = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' })
+    const pr = 1
     renderer.setPixelRatio(pr)
     renderer.domElement.className = 'brain-canvas'
     renderer.domElement.setAttribute('aria-hidden', 'true')
@@ -534,7 +580,7 @@ export default memo(function Brain({ active, compact, w, h, rect, paused, occlud
     let tVertOffset = 0
     tracts.forEach((pts, ti) => {
       const curve = new CatmullRomCurve3(pts.map((p) => new Vector3(...p)))
-      const tube = new TubeGeometry(curve, 22, 0.0022, 4, false)
+      const tube = new TubeGeometry(curve, 22, 0.0032, 4, false)
       const pAttr = tube.getAttribute('position')
       const uvAttr = tube.getAttribute('uv')
       const seed = (ti + 1) * 0.6180339887
@@ -653,7 +699,7 @@ export default memo(function Brain({ active, compact, w, h, rect, paused, occlud
       const curve = new CatmullRomCurve3(pts.map((p) => new Vector3(...p)))
       const length = curve.getLength()
       const isTrunk = a === 'root'
-      const geo = new TubeGeometry(curve, 32, isTrunk ? 0.0044 : 0.0031, 6, false)
+      const geo = new TubeGeometry(curve, 32, isTrunk ? 0.0062 : 0.0046, 6, false)
       const col = accent(sectionOf(b))
       const mat = new ShaderMaterial({
         ...axonTubeShader,
@@ -770,9 +816,13 @@ export default memo(function Brain({ active, compact, w, h, rect, paused, occlud
       const s = `${L.w}x${L.h}:${L.rect.x},${L.rect.y},${L.rect.w},${L.rect.h}`
       if (s !== size) {
         size = s
-        renderer.setSize(L.w, L.h, false)
-        camera.aspect = L.w / L.h
-        camera.setViewOffset(L.w, L.h, L.w / 2 - (L.rect.x + L.rect.w / 2), L.h / 2 - (L.rect.y + L.rect.h / 2), L.w, L.h)
+        const pw = Math.max(120, Math.round(L.w / PIXEL_SCALE))
+        const ph = Math.max(120, Math.round(L.h / PIXEL_SCALE))
+        renderer.setSize(pw, ph, false)
+        camera.aspect = pw / ph
+        const offX = ((L.w / 2 - (L.rect.x + L.rect.w / 2)) / L.w) * pw
+        const offY = ((L.h / 2 - (L.rect.y + L.rect.h / 2)) / L.h) * ph
+        camera.setViewOffset(pw, ph, offX, offY, pw, ph)
         camera.updateProjectionMatrix()
       }
 
