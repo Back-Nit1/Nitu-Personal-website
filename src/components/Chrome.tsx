@@ -1,51 +1,69 @@
-import { contactLinks, pathTo, routeOf } from '../content/index.ts'
+import { contactLinks, routeOf, sectionOf } from '../content/index.ts'
 import type { Route } from '../app/hooks.ts'
 
 const resume = contactLinks.find((l) => l.label === 'Résumé')
 
-/** The branches a visitor most often wants, one click into the brain. */
+/** Primary portfolio destinations, always one click away on every route and viewport. */
 const sections = [
   ['experience', 'Experience'],
   ['projects', 'Projects'],
   ['research', 'Research'],
+  ['story', 'Story'],
   ['connect', 'Contact'],
 ] as const
 
-export function Header() {
+export function Header({ route, onSearch }: { route: Route; onSearch: () => void }) {
+  const activeSec = route.view === 'node' && route.id !== 'root' ? sectionOf(route.id) : undefined
+
   return (
     <header className="head">
-      {/* The page is named for screen readers and search; on screen the brain is the title. */}
-      <h1 className="sr-only">Nityanth Maramreddy, AI engineer</h1>
-      <nav className="head-nav" aria-label="Sections">
-        {sections.map(([id, label]) => (
-          <a key={id} href={routeOf(id)}>{label}</a>
-        ))}
-        {resume && <a className="btn" href={resume.url} target="_blank" rel="noreferrer">Résumé</a>}
+      <div className="head-top">
+        <a className="head-brand" href="#/" aria-current={route.view === 'node' && route.id === 'root' ? 'page' : undefined}>
+          <span className="head-name">Nityanth Maramreddy</span>
+          <span className="head-role">AI Engineer · Rutgers CS &amp; Neuroscience ’28</span>
+        </a>
+        <div className="head-actions">
+          <button
+            type="button"
+            className="head-search"
+            onClick={onSearch}
+            aria-label="Search projects, roles, and skills"
+          >
+            <span aria-hidden="true">⌕</span>
+            <span className="head-search-label">Search</span>
+            <kbd aria-hidden="true">/</kbd>
+          </button>
+          {resume && (
+            <a className="btn" href={resume.url} target="_blank" rel="noreferrer">
+              Résumé
+            </a>
+          )}
+        </div>
+      </div>
+
+      <nav className="head-nav" aria-label="Primary sections">
+        {sections.map(([id, label]) => {
+          const current = activeSec === id
+          return (
+            <a
+              key={id}
+              href={routeOf(id)}
+              data-section={id}
+              data-current={current || undefined}
+              aria-current={current ? 'page' : undefined}
+            >
+              {label}
+            </a>
+          )
+        })}
+        <a
+          href="#/index"
+          data-current={route.view === 'index' || undefined}
+          aria-current={route.view === 'index' ? 'page' : undefined}
+        >
+          Index
+        </a>
       </nav>
     </header>
-  )
-}
-
-export function Footer({ route }: { route: Route }) {
-  const trail = route.view === 'node' ? pathTo(route.id) : pathTo('root')
-  const extra = route.view === 'index' ? 'Index' : route.view === 'missing' ? 'Off the map' : null
-  return (
-    <footer className="foot">
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <ol>
-          {trail.map((n, i) => {
-            const here = i === trail.length - 1 && !extra
-            const label = n.kind === 'root' ? 'Home' : n.title
-            return (
-              <li key={n.id}>
-                {here ? <span aria-current="page">{label}</span> : <a href={routeOf(n.id)}>{label}</a>}
-              </li>
-            )
-          })}
-          {extra && <li><span aria-current="page">{extra}</span></li>}
-        </ol>
-      </nav>
-      <a className="index-link" href="#/index">Index</a>
-    </footer>
   )
 }

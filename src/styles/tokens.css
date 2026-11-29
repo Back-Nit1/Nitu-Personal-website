@@ -1,23 +1,21 @@
-/* One appearance: white points on black. */
+/* Refined deep-space obsidian palette for high-craft readability and 3D brain contrast. */
 :root {
   color-scheme: dark;
 
-  --bg: #000;
-  /* Surfaces step up in tone instead of being outlined. */
-  --surface: #0c0c0c;
-  --surface-2: #161616;
-  --surface-3: #222;
-  --ink: #f2f2f2;
-  /* Secondary running text, then notes and meta. */
-  --soft: #cfcfcf;
-  --muted: #a3a3a3;
-  --line: rgb(255 255 255 / 0.14);
-  --line-strong: rgb(255 255 255 / 0.4);
-  --edge: #4a4a4a;
-  --edge-on: #b4b4b4;
+  --bg: #04060b;
+  --surface: #0b0f17;
+  --surface-2: #131926;
+  --surface-3: #1c2436;
+  --ink: #f4f6fb;
+  --soft: #cbd3e2;
+  --muted: #919db3;
+  --line: rgb(255 255 255 / 0.11);
+  --line-strong: rgb(255 255 255 / 0.28);
+  --edge: #465066;
+  --edge-on: #a9b8d4;
   --live: #6ee7a8;
 
-  /* Neurons stay white. Each branch carries one colour, always beside its label. */
+  /* Branch accents shared between the 3D brain lobes and reading views. */
   --c-story: #f0b65a;
   --c-experience: #b7a6ff;
   --c-projects: #6fd0f2;
@@ -27,22 +25,21 @@
   --accent: #fff;
 
   --sans: 'Mona Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* Width axis of the same family: display runs wide, network labels run narrow. */
-  --wide: 125%;
-  --narrow: 87.5%;
+  --wide: 120%;
+  --narrow: 90%;
 
-  --gutter: clamp(20px, 5vw, 72px);
+  --gutter: clamp(16px, 3vw, 44px);
+  --head-h: 60px;
 
-  /* Six sizes do the visible work: meta, interface, body, lead, title, display. */
-  --t-small: 13.5px;
-  --t-ui: 15px;
-  --t-body: 17px;
-  --t-lead: clamp(19px, 1.1vw + 13px, 23px);
-  --t-head: clamp(32px, 2.6vw + 14px, 52px);
-  --t-display: clamp(44px, 4.6vw + 8px, 84px);
+  --t-small: 13px;
+  --t-ui: 14.5px;
+  --t-body: 16.5px;
+  --t-lead: clamp(18px, 1vw + 13px, 22px);
+  --t-head: clamp(28px, 2.4vw + 14px, 46px);
+  --t-display: clamp(40px, 4.2vw + 8px, 76px);
 
-  --travel: 620ms;
-  --quick: 180ms;
+  --travel: 540ms;
+  --quick: 170ms;
   --ease: cubic-bezier(0.45, 0.05, 0.2, 1);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
