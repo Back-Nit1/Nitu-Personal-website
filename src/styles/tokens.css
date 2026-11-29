@@ -28,10 +28,10 @@
   --accent: #fff;
 
   --sans: 'Mona Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --pixel: 'Pixelify Sans', 'Silkscreen', ui-monospace, 'SFMono-Regular', monospace;
-  --pixel-sm: 'Silkscreen', 'Pixelify Sans', ui-monospace, 'SFMono-Regular', monospace;
-  --wide: 110%;
-  --narrow: 95%;
+  --pixel: 'Mona Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pixel-sm: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --wide: 112%;
+  --narrow: 96%;
 
   --gutter: clamp(16px, 3vw, 44px);
   --head-h: 60px;

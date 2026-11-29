@@ -2198,7 +2198,7 @@ html[data-open] {
     radial-gradient(circle at 55% 50%, transparent 56%, rgb(2 3 10 / 0.55) 100%);
 }
 
-/* ---------- Pixel Typography ---------- */
+/* ---------- Crisp High-Clarity Typography over Pixel HUD ---------- */
 
 .head-name,
 .guide-title,
@@ -2211,49 +2211,98 @@ html[data-open] {
 .related-title,
 .search-item-head strong,
 .rc-value {
-  font-family: var(--pixel);
-  font-stretch: normal;
-  letter-spacing: 0.015em;
+  font-family: var(--sans);
+  font-stretch: 106%;
+  letter-spacing: -0.015em;
 }
 
 .head-name {
-  font-size: 18px;
+  font-size: 16.5px;
   font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.head-role {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--soft);
 }
 
 .guide-title {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .reading h2 {
-  font-size: clamp(32px, 2.8vw + 14px, 50px);
+  font-family: var(--sans);
+  font-size: clamp(32px, 2.6vw + 14px, 48px);
   font-weight: 700;
-  letter-spacing: 0.01em;
+  font-stretch: 108%;
+  letter-spacing: -0.025em;
   line-height: 1.08;
 }
 
+/* Job title / role / status line directly under panel headings */
+.reading > .status {
+  margin-top: 12px;
+  font-family: var(--sans);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  color: var(--accent);
+}
+
+/* Experience & branch rows: crisp, scannable company/role headers & job titles */
+.row-title {
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+
+.row-meta {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.45;
+  color: var(--accent);
+  opacity: 0.92;
+}
+
+.rc-value {
+  font-family: var(--sans);
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
 .node[data-kind='section'] .name {
-  font-family: var(--pixel);
-  font-size: 21px;
+  font-family: var(--sans);
+  font-size: 19.5px;
   font-weight: 700;
-  font-stretch: normal;
-  letter-spacing: 0.02em;
+  font-stretch: 108%;
+  letter-spacing: -0.015em;
   text-shadow: 2px 2px 0 #020308;
 }
 
 .node .name {
-  font-size: 14.5px;
-  font-weight: 600;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   text-shadow: 2px 2px 0 #020308;
 }
 
 .brain .label {
-  background: rgb(7 8 18 / 0.72);
-  padding: 2px 6px;
+  background: rgb(7 8 18 / 0.78);
+  padding: 2px 7px;
 }
 
-.head-role,
 .head-nav > a,
 .head-search,
 .btn,
@@ -2280,16 +2329,14 @@ html[data-open] {
   letter-spacing: 0.02em;
 }
 
-.head-role {
-  font-size: 10px;
-  letter-spacing: 0.03em;
-}
-
 .head-nav > a {
-  font-size: 12px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   border-radius: 0;
   border: 2px solid transparent;
-  padding: 5px 10px;
+  padding: 5px 11px;
 }
 
 .head-nav > a:hover {
@@ -2444,8 +2491,21 @@ html[data-open] {
 
 .guide-body h2,
 .reading h3 {
-  font-size: 11px;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
   color: var(--pixel-border-hi);
+}
+
+.rc-label,
+.contact-label {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
 }
 
 .highlight-pill,
@@ -2581,21 +2641,33 @@ html[data-open] {
 .tip-outcome,
 .search-outcome {
   font-family: var(--pixel-sm);
-  font-size: 10.5px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
-/* Keep mobile 390px pixel nav fitting cleanly on one row with zero clipping */
+.skill-pill {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.mini-pill {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+/* Keep mobile 390px nav fitting cleanly on one row with zero clipping */
 @media (max-width: 719px) {
   .head-name {
     font-size: 15.5px;
   }
   .head-nav > a {
-    font-size: 9.5px;
-    padding: 5px 4px;
+    font-size: 12.5px;
+    padding: 5px 5px;
     border-width: 1px;
   }
   .head .btn {
-    font-size: 10.5px;
+    font-size: 11.5px;
     padding: 0 10px;
   }
 }
