@@ -137,7 +137,7 @@ export function App() {
             : id === 'connect'
               ? 'Contact'
               : get(id).title
-    document.title = (name ? `${name} · ` : '') + 'Nityanth Maramreddy | AI engineer, Rutgers CS & Neuroscience'
+    document.title = (name ? `${name} · ` : '') + 'Nityanth Maramreddy | Software engineer, Rutgers CS & Neuroscience'
   }, [view, id])
 
   const announce =

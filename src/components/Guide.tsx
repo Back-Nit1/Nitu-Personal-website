@@ -83,7 +83,7 @@ export function Guide({
         </div>
 
         <p className="guide-who">
-          AI engineer building LLM agents, multiagent RL environments, and ML for biology. Currently a software engineer
+          Software engineer building LLM agents, multiagent RL environments, and ML for biology. Currently a software engineer
           intern at{' '}
           <a href={routeOf('binder')} onClick={closeOnMobile}>Binder</a> and undergraduate researcher at the{' '}
           <a href={routeOf('cpslab')} onClick={closeOnMobile}>Rutgers CPS Lab</a>.

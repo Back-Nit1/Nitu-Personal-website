@@ -20,7 +20,7 @@ export function Header({ route, onSearch }: { route: Route; onSearch: () => void
       <div className="head-top">
         <a className="head-brand" href="#/" aria-current={route.view === 'node' && route.id === 'root' ? 'page' : undefined}>
           <span className="head-name">Nityanth Maramreddy</span>
-          <span className="head-role">AI Engineer · Rutgers CS &amp; Neuroscience ’28</span>
+          <span className="head-role">Software Engineer · Rutgers CS &amp; Neuroscience ’28</span>
         </a>
         <div className="head-actions">
           <button
